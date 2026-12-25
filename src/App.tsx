@@ -1,9 +1,10 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { BrowserRouter, Route, Routes } from 'react-router'
 import { lazy, Suspense } from 'react'
 import AppLayout from './components/AppLayout'
 import FinancePage from './pages/FinancePage'
 import HabitsPage from './pages/HabitsPage'
 import OverviewPage from './pages/OverviewPage'
+import NotFoundPage from './pages/NotFoundPage'
 import SettingsPage from './pages/SettingsPage'
 import TasksPage from './pages/TasksPage'
 
@@ -21,13 +22,13 @@ export default function App() {
           <Route
             path="/analytics"
             element={(
-              <Suspense fallback={<div className="py-12 text-center text-sm text-zinc-500">Loading analytics…</div>}>
+              <Suspense fallback={<div className="py-12 text-center text-sm text-zinc-400">Loading analytics…</div>}>
                 <AnalyticsPage />
               </Suspense>
             )}
           />
           <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </AppLayout>
     </BrowserRouter>

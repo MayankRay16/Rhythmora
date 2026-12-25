@@ -11,16 +11,45 @@ type AppLayoutProps = {
 export default function AppLayout({ children }: AppLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
   const location = useLocation()
-  const currentPage = navigation.find((item) => item.path === location.pathname)?.label ?? 'Overview'
+  const previousPathRef = useRef(location.pathname)
+  const currentPage: string = navigation.find((item) => item.path === location.pathname)?.label ?? 'Page not found'
+
+  useEffect(() => {
+    if (previousPathRef.current === location.pathname) return
+    previousPathRef.current = location.pathname
+    mainRef.current?.focus()
+  }, [location.pathname])
 
   useEffect(() => {
     if (!sidebarOpen) return
+
+    const isMobile = window.matchMedia('(max-width: 767px)').matches
+    const sidebar = document.querySelector<HTMLElement>('[aria-label="Main sidebar"]')
+    const focusableElements = sidebar?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
+    )
+    const firstFocusable = focusableElements?.item(0)
+    const lastFocusable = focusableElements?.item((focusableElements.length ?? 1) - 1)
+
+    if (isMobile) firstFocusable?.focus()
 
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setSidebarOpen(false)
         menuButtonRef.current?.focus()
+        return
+      }
+
+      if (event.key === 'Tab' && isMobile && firstFocusable && lastFocusable) {
+        if (event.shiftKey && document.activeElement === firstFocusable) {
+          event.preventDefault()
+          lastFocusable.focus()
+        } else if (!event.shiftKey && document.activeElement === lastFocusable) {
+          event.preventDefault()
+          firstFocusable.focus()
+        }
       }
     }
 
@@ -57,9 +86,14 @@ export default function AppLayout({ children }: AppLayoutProps) {
           page={currentPage}
           menuButtonRef={menuButtonRef}
           sidebarOpen={sidebarOpen}
-          onMenuClick={() => setSidebarOpen(true)}
+          onMenuClick={() => setSidebarOpen((open) => !open)}
         />
-        <main id="main-content" className="mx-auto w-full max-w-[1440px] px-5 pb-10 pt-8 sm:px-8 lg:px-10">
+        <main
+          ref={mainRef}
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1440px] px-5 pb-10 pt-8 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-accent sm:px-8 lg:px-10"
+        >
           {children}
         </main>
       </div>

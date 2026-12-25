@@ -1,10 +1,9 @@
-import { CalendarDays, Menu } from 'lucide-react'
+import { CalendarDays, Menu, X } from 'lucide-react'
 import type { RefObject } from 'react'
-import type { Section } from '../data/dashboard'
 import useSettings from '../hooks/useSettings'
 
 type TopBarProps = {
-  page: Section
+  page: string
   menuButtonRef: RefObject<HTMLButtonElement | null>
   sidebarOpen: boolean
   onMenuClick: () => void
@@ -39,21 +38,21 @@ export default function TopBar({ page, menuButtonRef, sidebarOpen, onMenuClick }
         <button
           ref={menuButtonRef}
           type="button"
-          aria-label="Open navigation menu"
+          aria-label={sidebarOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={sidebarOpen}
           aria-controls="primary-navigation"
           onClick={onMenuClick}
           className="grid size-9 place-items-center rounded-lg text-zinc-400 transition hover:bg-white/[0.06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
         >
-          <Menu aria-hidden="true" size={19} />
+          {sidebarOpen ? <X aria-hidden="true" size={19} /> : <Menu aria-hidden="true" size={19} />}
         </button>
         <div>
           <h1 className="text-base font-semibold tracking-tight text-zinc-100">{page}</h1>
-          <p className="mt-0.5 hidden text-[11px] text-zinc-500 sm:block">Your personal dashboard</p>
+          <p className="mt-0.5 hidden text-[11px] text-zinc-400 sm:block">Your personal dashboard</p>
         </div>
       </div>
       <div className="flex items-center gap-2 text-xs text-zinc-400 sm:gap-2.5">
-        <CalendarDays aria-hidden="true" size={15} className="text-zinc-500" />
+        <CalendarDays aria-hidden="true" size={15} className="text-zinc-400" />
         <time dateTime={localDate}>{today}</time>
         <span className="ml-1 hidden size-8 items-center justify-center rounded-full border border-white/[0.08] bg-card text-[11px] font-medium text-zinc-300 sm:flex">
           {getInitials(settings.displayName)}

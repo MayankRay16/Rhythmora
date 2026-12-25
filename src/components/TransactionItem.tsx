@@ -26,7 +26,7 @@ export default function TransactionItem({ transaction, onEdit, onDelete }: Trans
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-zinc-200">{transaction.category}</p>
-        <p className="mt-1 text-[11px] text-zinc-500">
+        <p className="mt-1 text-[11px] text-zinc-400">
           {formatDate(transaction.date)} · {transaction.type}
           {transaction.note && <span> · {transaction.note}</span>}
         </p>
@@ -39,7 +39,7 @@ export default function TransactionItem({ transaction, onEdit, onDelete }: Trans
           type="button"
           aria-label={`Edit ${transaction.category} transaction`}
           onClick={onEdit}
-          className="grid size-9 place-items-center rounded-lg text-zinc-500 transition hover:bg-white/[0.05] hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-accent"
+          className="grid size-9 place-items-center rounded-lg text-zinc-400 transition hover:bg-white/[0.05] hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Pencil aria-hidden="true" size={15} />
         </button>
@@ -47,7 +47,7 @@ export default function TransactionItem({ transaction, onEdit, onDelete }: Trans
           type="button"
           aria-label={`Delete ${transaction.category} transaction`}
           onClick={onDelete}
-          className="grid size-9 place-items-center rounded-lg text-zinc-500 transition hover:bg-red-400/10 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-accent"
+          className="grid size-9 place-items-center rounded-lg text-zinc-400 transition hover:bg-red-400/10 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300"
         >
           <Trash2 aria-hidden="true" size={15} />
         </button>

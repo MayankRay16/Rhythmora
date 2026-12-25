@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarDays, Check, CheckSquare, IndianRupee, Target } from 'lucide-react'
 import { Link } from 'react-router'
+import EmptyState from '../components/EmptyState'
 import useHabits from '../hooks/useHabits'
 import useTasks from '../hooks/useTasks'
 import useFinance from '../hooks/useFinance'
@@ -70,7 +71,7 @@ function FinanceSummaryCard({
           <p className="mt-3 text-[26px] font-semibold leading-none tracking-tight text-zinc-100">
             {formatPaise(balancePaise)}
           </p>
-          <div className="mt-3 space-y-1 text-[11px] text-zinc-500">
+          <div className="mt-3 space-y-1 text-[11px] text-zinc-400">
             <p className="flex justify-between gap-2">
               <span>Income</span>
               <span className="text-zinc-300">{formatPaise(incomePaise)}</span>
@@ -91,7 +92,7 @@ function FinanceSummaryCard({
           <p className="text-[11px] text-zinc-400">No transactions this month</p>
           <Link
             to="/finance"
-            className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-accent transition hover:text-accent/80 focus-visible:outline-2 focus-visible:outline-accent"
+            className="mt-2 inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-[11px] font-medium text-accent transition hover:bg-accent/10 hover:text-accent/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Add transactions <ArrowRight aria-hidden="true" size={13} />
           </Link>
@@ -165,7 +166,7 @@ export default function OverviewPage() {
           <h2 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-[28px]">
             {getTimeGreeting()}, {settings.displayName}
           </h2>
-          <p className="mt-2 text-sm text-zinc-500">A clear view of your goals, habits, and momentum.</p>
+          <p className="mt-2 text-sm text-zinc-400">A clear view of your goals, habits, and momentum.</p>
         </div>
         <span className="w-fit rounded-full border border-white/[0.07] bg-white/[0.025] px-3 py-1.5 text-[11px] text-zinc-400">
           Your personal overview
@@ -211,9 +212,9 @@ export default function OverviewPage() {
           <div className="mb-5 flex items-center justify-between">
             <div>
               <h3 className="text-sm font-semibold text-zinc-100">Today’s focus</h3>
-              <p className="mt-1 text-xs text-zinc-500">Small steps add up to meaningful progress.</p>
+              <p className="mt-1 text-xs text-zinc-400">Small steps add up to meaningful progress.</p>
             </div>
-            <Link to="/tasks" className="flex items-center gap-1 text-xs font-medium text-zinc-400 transition hover:text-accent focus-visible:outline-2 focus-visible:outline-accent">
+            <Link to="/tasks" className="flex min-h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.04] hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
               View tasks <ArrowRight aria-hidden="true" size={13} />
             </Link>
           </div>
@@ -231,7 +232,7 @@ export default function OverviewPage() {
                   </button>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-medium text-zinc-200">{task.title}</p>
-                    <p className="mt-1 flex items-center gap-1 text-[11px] text-zinc-500">
+                    <p className="mt-1 flex items-center gap-1 text-[11px] text-zinc-400">
                       <CalendarDays aria-hidden="true" size={11} />
                       {task.dueDate ? formatDueDate(task.dueDate) : 'No due date'}
                     </p>
@@ -243,16 +244,19 @@ export default function OverviewPage() {
               ))}
             </ul>
           ) : (
-            <div className="py-5 text-center">
-              <p className="text-sm font-medium text-zinc-300">You’re all caught up.</p>
-              <p className="mt-1 text-xs text-zinc-500">Add a task whenever something new comes up.</p>
-              <Link
-                to="/tasks"
-                className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-accent transition hover:text-accent/80 focus-visible:outline-2 focus-visible:outline-accent"
-              >
-                Add a task <ArrowRight aria-hidden="true" size={13} />
-              </Link>
-            </div>
+            <EmptyState
+              title="You’re all caught up."
+              description="Add a task whenever something new comes up."
+              className="border-0 bg-transparent py-5"
+              action={(
+                <Link
+                  to="/tasks"
+                  className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-accent transition hover:bg-accent/10 hover:text-accent/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  Add a task <ArrowRight aria-hidden="true" size={13} />
+                </Link>
+              )}
+            />
           )}
         </section>
 
@@ -260,16 +264,18 @@ export default function OverviewPage() {
           <div className="flex items-start justify-between">
             <div>
               <h3 className="text-sm font-semibold text-zinc-100">Weekly habit completion</h3>
-              <p className="mt-1 text-xs text-zinc-500">Daily completion for active habits</p>
+              <p className="mt-1 text-xs text-zinc-400">Daily completion for active habits</p>
             </div>
             <span className="rounded-lg bg-accent-blue/10 px-2 py-1 text-[11px] font-medium text-accent-blue">
               {weeklyHabitAverage === null ? 'No data' : `${Math.round(weeklyHabitAverage)}% avg`}
             </span>
           </div>
           {weeklyHabitAverage === null ? (
-            <div className="mt-6 grid h-36 place-items-center rounded-xl border border-dashed border-white/[0.07] text-center">
-              <p className="text-xs text-zinc-500">Habit activity will appear here.</p>
-            </div>
+            <EmptyState
+              title="No habit activity yet"
+              description="Habit activity will appear here."
+              className="mt-6 h-36"
+            />
           ) : (
             <div
               className="mt-7 flex h-36 items-end justify-between gap-2 px-1"
@@ -290,10 +296,10 @@ export default function OverviewPage() {
                           style={{ height: `${completionPercent}%` }}
                         />
                       ) : (
-                        <span className="mb-1 w-full text-center text-[10px] text-zinc-700">—</span>
+                        <span className="mb-1 w-full text-center text-[10px] text-zinc-400">—</span>
                       )}
                     </div>
-                    <span className={`text-[10px] ${isToday ? 'font-medium text-zinc-300' : 'text-zinc-600'}`}>
+                    <span className={`text-[10px] ${isToday ? 'font-medium text-zinc-300' : 'text-zinc-400'}`}>
                       {weekday}
                     </span>
                   </div>
@@ -302,7 +308,7 @@ export default function OverviewPage() {
             </div>
           )}
           <div className="mt-5 flex items-center justify-between border-t border-white/[0.06] pt-4">
-            <span className="text-xs text-zinc-500">Weekly average</span>
+            <span className="text-xs text-zinc-400">Weekly average</span>
             <span className="text-sm font-semibold text-zinc-200">
               {weeklyHabitAverage === null ? '—' : `${Math.round(weeklyHabitAverage)}%`}
             </span>
@@ -315,7 +321,7 @@ export default function OverviewPage() {
           <p className="text-sm font-medium text-zinc-200">
             {habitCurrentStreak > 0 ? 'You’re building a good rhythm.' : 'Make today a fresh start.'}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-zinc-400">
             {habitCurrentStreak > 0
               ? habitsDoneToday > 0
                 ? `Your current habit streak is ${habitCurrentStreak} ${habitCurrentStreak === 1 ? 'day' : 'days'}, including today’s check-in.`

@@ -1,5 +1,7 @@
 import { CheckSquare, ListTodo } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import EmptyState from '../components/EmptyState'
+import FeedbackMessage from '../components/FeedbackMessage'
 import TaskFilters, { type TaskFilter } from '../components/TaskFilters'
 import TaskForm from '../components/TaskForm'
 import TaskItem from '../components/TaskItem'
@@ -60,18 +62,14 @@ export default function TasksPage() {
             Make room for what matters
           </p>
           <h2 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-[28px]">Tasks</h2>
-          <p className="mt-2 text-sm text-zinc-500">
+          <p className="mt-2 text-sm text-zinc-400">
             {counts.Active} active {counts.Active === 1 ? 'task' : 'tasks'} · {counts.Completed} completed
           </p>
         </div>
         <TaskFilters value={filter} counts={counts} onChange={setFilter} />
       </section>
 
-      {storageWarning && (
-        <p role="alert" className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-200">
-          {storageWarning}
-        </p>
-      )}
+      {storageWarning && <FeedbackMessage tone="warning">{storageWarning}</FeedbackMessage>}
 
       <TaskForm
         key={editingTask?.id ?? 'new'}
@@ -94,30 +92,23 @@ export default function TasksPage() {
           ))}
         </ul>
       ) : (
-        <section className="grid min-h-64 place-items-center rounded-2xl border border-dashed border-white/[0.08] bg-white/[0.015] px-5 py-10 text-center">
-          <div className="max-w-sm">
-            <span className="mx-auto grid size-12 place-items-center rounded-xl bg-accent/10 text-accent">
-              <ListTodo aria-hidden="true" size={21} />
-            </span>
-            <h3 className="mt-4 text-sm font-semibold text-zinc-200">
-              {tasks.length === 0 ? 'Nothing on your list yet' : `No ${filter.toLowerCase()} tasks`}
-            </h3>
-            <p className="mt-1.5 text-sm text-zinc-500">
-              {tasks.length === 0
-                ? 'Add a task above to turn your next step into a plan.'
-                : 'Try a different filter, or add a new task above.'}
-            </p>
-            {filter !== 'All' && tasks.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setFilter('All')}
-                className="mt-4 rounded-lg px-3 py-2 text-xs font-medium text-accent transition hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent"
-              >
-                Show all tasks
-              </button>
-            )}
-          </div>
-        </section>
+        <EmptyState
+          title={tasks.length === 0 ? 'Nothing on your list yet' : `No ${filter.toLowerCase()} tasks`}
+          description={tasks.length === 0
+            ? 'Add a task above to turn your next step into a plan.'
+            : 'Try a different filter, or add a new task above.'}
+          icon={ListTodo}
+          className="min-h-64 rounded-2xl px-5 py-10"
+          action={filter !== 'All' && tasks.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setFilter('All')}
+              className="rounded-lg px-3 py-2 text-xs font-medium text-accent transition hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Show all tasks
+            </button>
+          ) : undefined}
+        />
       )}
     </div>
   )

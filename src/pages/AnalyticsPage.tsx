@@ -13,6 +13,8 @@ import {
 import { BarChart3, IndianRupee, Target } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import SummaryCard from '../components/SummaryCard'
+import EmptyState from '../components/EmptyState'
+import FeedbackMessage from '../components/FeedbackMessage'
 import useFinance from '../hooks/useFinance'
 import useHabits from '../hooks/useHabits'
 import useTasks from '../hooks/useTasks'
@@ -76,7 +78,7 @@ function ChartCard({
     <section className="rounded-2xl border border-white/[0.06] bg-card p-5 sm:p-6">
       <div className="mb-4">
         <h3 className="text-sm font-semibold text-zinc-100">{title}</h3>
-        <p className="mt-1 text-xs text-zinc-500">{detail}</p>
+        <p className="mt-1 text-xs text-zinc-400">{detail}</p>
       </div>
       {children}
     </section>
@@ -85,12 +87,7 @@ function ChartCard({
 
 function EmptyChart({ message, detail }: { message: string; detail: string }) {
   return (
-    <div className="grid h-64 place-items-center rounded-xl border border-dashed border-white/[0.07] px-4 text-center">
-      <div>
-        <p className="text-sm font-medium text-zinc-300">{message}</p>
-        <p className="mt-1 text-xs text-zinc-500">{detail}</p>
-      </div>
-    </div>
+    <EmptyState title={message} description={detail} className="h-64" />
   )
 }
 
@@ -152,7 +149,7 @@ export default function AnalyticsPage() {
             See your progress clearly
           </p>
           <h2 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-[28px]">Analytics</h2>
-          <p className="mt-2 text-sm text-zinc-500">A real view of your tasks, habits, and finances.</p>
+          <p className="mt-2 text-sm text-zinc-400">A real view of your tasks, habits, and finances.</p>
         </div>
         <div>
           <label htmlFor="analytics-range" className="mb-1.5 block text-xs font-medium text-zinc-400">Date range</label>
@@ -169,9 +166,7 @@ export default function AnalyticsPage() {
       </section>
 
       {storageWarnings.map((warning) => (
-        <p key={warning} role="alert" className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-200">
-          {warning}
-        </p>
+        <FeedbackMessage key={warning} tone="warning">{warning}</FeedbackMessage>
       ))}
 
       <section aria-label={`Summary for the last ${rangeDays} days`} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -215,13 +210,13 @@ export default function AnalyticsPage() {
                   <XAxis
                     dataKey="shortDate"
                     interval={rangeDays === 30 ? 4 : 0}
-                    tick={{ fill: '#71717a', fontSize: 10 }}
+                    tick={{ fill: '#a1a1aa', fontSize: 10 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: '#71717a', fontSize: 10 }}
+                    tick={{ fill: '#a1a1aa', fontSize: 10 }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -256,7 +251,7 @@ export default function AnalyticsPage() {
                   <XAxis
                     dataKey="shortDate"
                     interval={rangeDays === 30 ? 4 : 0}
-                    tick={{ fill: '#71717a', fontSize: 10 }}
+                    tick={{ fill: '#a1a1aa', fontSize: 10 }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -264,7 +259,7 @@ export default function AnalyticsPage() {
                     domain={[0, 100]}
                     ticks={[0, 25, 50, 75, 100]}
                     tickFormatter={(value: number) => `${value}%`}
-                    tick={{ fill: '#71717a', fontSize: 10 }}
+                    tick={{ fill: '#a1a1aa', fontSize: 10 }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -308,13 +303,13 @@ export default function AnalyticsPage() {
                     <XAxis
                       dataKey="shortDate"
                       interval={rangeDays === 30 ? 4 : 0}
-                      tick={{ fill: '#71717a', fontSize: 10 }}
+                      tick={{ fill: '#a1a1aa', fontSize: 10 }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
                       tickFormatter={(value: number) => formatPaise(value)}
-                      tick={{ fill: '#71717a', fontSize: 10 }}
+                      tick={{ fill: '#a1a1aa', fontSize: 10 }}
                       axisLine={false}
                       tickLine={false}
                     />

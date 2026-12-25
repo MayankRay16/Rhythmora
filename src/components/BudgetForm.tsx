@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { formatPaiseInput, parseAmountToPaise } from '../utils/finance'
 
 type BudgetFormProps = {
@@ -9,12 +9,14 @@ type BudgetFormProps = {
 export default function BudgetForm({ budgetPaise, onSave }: BudgetFormProps) {
   const [amount, setAmount] = useState(budgetPaise ? formatPaiseInput(budgetPaise) : '')
   const [error, setError] = useState('')
+  const amountRef = useRef<HTMLInputElement>(null)
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const amountPaise = parseAmountToPaise(amount)
     if (amountPaise === null) {
       setError('Enter a budget greater than zero with no more than two decimal places.')
+      amountRef.current?.focus()
       return
     }
 
@@ -23,10 +25,11 @@ export default function BudgetForm({ budgetPaise, onSave }: BudgetFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <div className="min-w-0 flex-1">
         <label htmlFor="monthly-budget" className="text-xs font-medium text-zinc-300">Monthly expense budget (₹)</label>
         <input
+          ref={amountRef}
           id="monthly-budget"
           type="text"
           inputMode="decimal"
@@ -39,7 +42,7 @@ export default function BudgetForm({ budgetPaise, onSave }: BudgetFormProps) {
           required
           aria-invalid={Boolean(error)}
           aria-describedby={error ? 'monthly-budget-error' : undefined}
-          className={`mt-1.5 min-h-11 w-full rounded-lg border bg-background px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-accent/60 focus:ring-2 focus:ring-accent/20 ${
+          className={`mt-1.5 min-h-11 w-full rounded-lg border bg-background px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-400 focus:border-accent/60 focus:ring-2 focus:ring-accent/20 ${
             error ? 'border-red-400/70' : 'border-white/[0.08]'
           }`}
         />

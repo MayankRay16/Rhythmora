@@ -17,8 +17,10 @@ export default function TransactionForm({ transaction, onSave, onCancel }: Trans
   const [note, setNote] = useState(transaction?.note ?? '')
   const [error, setError] = useState('')
   const [categoryError, setCategoryError] = useState('')
+  const [dateError, setDateError] = useState('')
   const amountRef = useRef<HTMLInputElement>(null)
   const categoryRef = useRef<HTMLInputElement>(null)
+  const dateRef = useRef<HTMLInputElement>(null)
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -32,6 +34,12 @@ export default function TransactionForm({ transaction, onSave, onCancel }: Trans
     if (amountPaise === null) {
       setError('Enter an amount greater than zero with no more than two decimal places.')
       amountRef.current?.focus()
+      return
+    }
+
+    if (!date) {
+      setDateError('Choose a transaction date.')
+      dateRef.current?.focus()
       return
     }
 
@@ -50,13 +58,14 @@ export default function TransactionForm({ transaction, onSave, onCancel }: Trans
       setNote('')
       setError('')
       setCategoryError('')
+      setDateError('')
     }
   }
 
-  const fieldClassName = 'mt-1.5 min-h-11 w-full rounded-lg border border-white/[0.08] bg-background px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-accent/60 focus:ring-2 focus:ring-accent/20'
+  const fieldClassName = 'mt-1.5 min-h-11 w-full rounded-lg border border-white/[0.08] bg-background px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-400 focus:border-accent/60 focus:ring-2 focus:ring-accent/20'
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl border border-white/[0.06] bg-card p-4 sm:p-5">
+    <form noValidate onSubmit={handleSubmit} className="rounded-2xl border border-white/[0.06] bg-card p-4 sm:p-5">
       <h3 className="mb-4 text-sm font-semibold text-zinc-100">
         {transaction ? 'Edit transaction' : 'Add transaction'}
       </h3>
@@ -114,16 +123,23 @@ export default function TransactionForm({ transaction, onSave, onCancel }: Trans
         <div>
           <label htmlFor="transaction-date" className="text-xs font-medium text-zinc-300">Date</label>
           <input
+            ref={dateRef}
             id="transaction-date"
             type="date"
             value={date}
-            onChange={(event) => setDate(event.target.value)}
+            onChange={(event) => {
+              setDate(event.target.value)
+              if (dateError) setDateError('')
+            }}
             required
-            className={fieldClassName}
+            aria-invalid={Boolean(dateError)}
+            aria-describedby={dateError ? 'transaction-date-error' : undefined}
+            className={`${fieldClassName} ${dateError ? 'border-red-400/70' : ''}`}
           />
+          {dateError && <p id="transaction-date-error" role="alert" className="mt-1 text-xs text-red-300">{dateError}</p>}
         </div>
         <div>
-          <label htmlFor="transaction-note" className="text-xs font-medium text-zinc-300">Note <span className="text-zinc-600">(optional)</span></label>
+          <label htmlFor="transaction-note" className="text-xs font-medium text-zinc-300">Note <span className="text-zinc-400">(optional)</span></label>
           <input
             id="transaction-note"
             type="text"

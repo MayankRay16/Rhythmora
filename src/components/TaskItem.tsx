@@ -37,7 +37,7 @@ export default function TaskItem({ task, overdue, onToggle, onEdit, onDelete }: 
       </button>
 
       <div className="min-w-0 flex-1">
-        <p className={`break-words text-sm font-medium ${task.completed ? 'text-zinc-500 line-through' : 'text-zinc-200'}`}>
+        <p className={`break-words text-sm font-medium ${task.completed ? 'text-zinc-400 line-through' : 'text-zinc-200'}`}>
           {task.title}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -45,13 +45,13 @@ export default function TaskItem({ task, overdue, onToggle, onEdit, onDelete }: 
             {task.priority}
           </span>
           {task.dueDate && (
-            <span className={`inline-flex items-center gap-1 text-[11px] ${overdue ? 'font-medium text-red-300' : 'text-zinc-500'}`}>
+            <span className={`inline-flex items-center gap-1 text-[11px] ${overdue ? 'font-medium text-red-300' : 'text-zinc-400'}`}>
               <CalendarDays aria-hidden="true" size={12} />
               {overdue ? 'Overdue · ' : 'Due '}
               {formatDueDate(task.dueDate)}
             </span>
           )}
-          {task.completed && <span className="text-[11px] text-zinc-600">Completed</span>}
+          {task.completed && <span className="text-[11px] text-zinc-400">Completed</span>}
         </div>
       </div>
 
@@ -60,7 +60,7 @@ export default function TaskItem({ task, overdue, onToggle, onEdit, onDelete }: 
           type="button"
           aria-label={`Edit ${task.title}`}
           onClick={onEdit}
-          className="grid size-9 place-items-center rounded-lg text-zinc-500 transition hover:bg-white/[0.05] hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-accent"
+          className="grid size-9 place-items-center rounded-lg text-zinc-400 transition hover:bg-white/[0.05] hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Pencil aria-hidden="true" size={15} />
         </button>
@@ -68,7 +68,7 @@ export default function TaskItem({ task, overdue, onToggle, onEdit, onDelete }: 
           type="button"
           aria-label={`Delete ${task.title}`}
           onClick={onDelete}
-          className="grid size-9 place-items-center rounded-lg text-zinc-500 transition hover:bg-red-400/10 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-accent"
+          className="grid size-9 place-items-center rounded-lg text-zinc-400 transition hover:bg-red-400/10 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300"
         >
           <Trash2 aria-hidden="true" size={15} />
         </button>

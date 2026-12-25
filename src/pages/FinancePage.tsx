@@ -1,6 +1,8 @@
 import { ArrowDownLeft, ArrowUpRight, IndianRupee, Wallet } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import BudgetForm from '../components/BudgetForm'
+import EmptyState from '../components/EmptyState'
+import FeedbackMessage from '../components/FeedbackMessage'
 import TransactionForm from '../components/TransactionForm'
 import TransactionItem from '../components/TransactionItem'
 import useFinance from '../hooks/useFinance'
@@ -40,7 +42,7 @@ function MetricCard({
           <Icon aria-hidden="true" size={17} strokeWidth={1.8} />
         </span>
       </div>
-      <p className="mt-3 text-[11px] text-zinc-500">{detail}</p>
+      <p className="mt-3 text-[11px] text-zinc-400">{detail}</p>
     </article>
   )
 }
@@ -112,7 +114,7 @@ export default function FinancePage() {
             Spend with intention
           </p>
           <h2 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-[28px]">Finance</h2>
-          <p className="mt-2 text-sm text-zinc-500">A clear picture of what comes in and what goes out.</p>
+          <p className="mt-2 text-sm text-zinc-400">A clear picture of what comes in and what goes out.</p>
         </div>
         <div>
           <label htmlFor="finance-month" className="mb-1.5 block text-xs font-medium text-zinc-400">Selected month</label>
@@ -126,11 +128,7 @@ export default function FinancePage() {
         </div>
       </section>
 
-      {storageWarning && (
-        <p role="alert" className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-200">
-          {storageWarning}
-        </p>
-      )}
+      {storageWarning && <FeedbackMessage tone="warning">{storageWarning}</FeedbackMessage>}
 
       <TransactionForm
         key={editingTransaction?.id ?? 'new'}
@@ -167,7 +165,7 @@ export default function FinancePage() {
         <div className="mb-4 flex flex-col justify-between gap-1 sm:flex-row sm:items-center">
           <div>
             <h3 className="text-sm font-semibold text-zinc-100">Monthly expense budget</h3>
-            <p className="mt-1 text-xs text-zinc-500">{selectedMonthLabel}</p>
+            <p className="mt-1 text-xs text-zinc-400">{selectedMonthLabel}</p>
           </div>
           {budgetPaise !== undefined && (
             <p className={`text-xs font-medium ${expensesPaise > budgetPaise ? 'text-red-300' : 'text-zinc-400'}`}>
@@ -198,7 +196,7 @@ export default function FinancePage() {
           </>
         )}
         {budgetPaise === undefined && (
-          <p className="mb-4 text-sm text-zinc-500">Set a budget to keep this month’s spending on track.</p>
+          <p className="mb-4 text-sm text-zinc-400">Set a budget to keep this month’s spending on track.</p>
         )}
         <BudgetForm
           key={`${selectedMonth}-${budgetPaise ?? 'unset'}`}
@@ -207,31 +205,30 @@ export default function FinancePage() {
         />
       </section>
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_1.1fr]">
-        <section className="rounded-2xl border border-white/[0.06] bg-card p-5 sm:p-6">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <section className="min-w-0 rounded-2xl border border-white/[0.06] bg-card p-5 sm:p-6">
           <div className="mb-3">
             <h3 className="text-sm font-semibold text-zinc-100">Expenses by category</h3>
-            <p className="mt-1 text-xs text-zinc-500">{selectedMonthLabel}</p>
+            <p className="mt-1 text-xs text-zinc-400">{selectedMonthLabel}</p>
           </div>
           {categoryExpenses.length > 0 ? (
-            <Suspense fallback={<div className="grid h-64 place-items-center text-xs text-zinc-500">Loading chart…</div>}>
+            <Suspense fallback={<div className="grid h-64 place-items-center text-xs text-zinc-400">Loading chart…</div>}>
               <ExpenseChart data={categoryExpenses} />
             </Suspense>
           ) : (
-            <div className="grid h-64 place-items-center rounded-xl border border-dashed border-white/[0.07] text-center">
-              <div>
-                <p className="text-sm font-medium text-zinc-300">No expenses to chart yet</p>
-                <p className="mt-1 text-xs text-zinc-500">Add an expense for this month to see category totals.</p>
-              </div>
-            </div>
+            <EmptyState
+              title="No expenses to chart yet"
+              description="Add an expense for this month to see category totals."
+              className="h-64"
+            />
           )}
         </section>
 
-        <section className="rounded-2xl border border-white/[0.06] bg-card p-5 sm:p-6">
+        <section className="min-w-0 rounded-2xl border border-white/[0.06] bg-card p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-semibold text-zinc-100">Transactions</h3>
-              <p className="mt-1 text-xs text-zinc-500">{sortedTransactions.length} this month</p>
+              <p className="mt-1 text-xs text-zinc-400">{sortedTransactions.length} this month</p>
             </div>
             <span className="rounded-full border border-white/[0.07] bg-white/[0.025] px-3 py-1 text-[10px] text-zinc-400">
               {selectedMonthLabel}
@@ -249,12 +246,11 @@ export default function FinancePage() {
               ))}
             </ul>
           ) : (
-            <div className="grid min-h-40 place-items-center rounded-xl border border-dashed border-white/[0.07] px-4 text-center">
-              <div>
-                <p className="text-sm font-medium text-zinc-300">No transactions this month</p>
-                <p className="mt-1 text-xs text-zinc-500">Your income and spending entries will appear here.</p>
-              </div>
-            </div>
+            <EmptyState
+              title="No transactions this month"
+              description="Your income and spending entries will appear here."
+              className="min-h-40"
+            />
           )}
         </section>
       </div>

@@ -25,11 +25,11 @@ export default function Sidebar({ isOpen, onNavigate }: SidebarProps) {
         </span>
         <span>
           <span className="block text-[15px] font-semibold tracking-tight">LifeOS</span>
-          <span className="mt-0.5 block text-[11px] text-zinc-500">PERSONAL WORKSPACE</span>
+          <span className="mt-0.5 block text-[11px] text-zinc-400">PERSONAL WORKSPACE</span>
         </span>
       </a>
 
-      <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
+      <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
         Workspace
       </p>
       <nav id="primary-navigation" aria-label="Primary navigation" className="space-y-1">
@@ -61,7 +61,7 @@ export default function Sidebar({ isOpen, onNavigate }: SidebarProps) {
           <ArrowUpRight aria-hidden="true" size={17} />
         </div>
         <p className="text-sm font-medium text-zinc-200">A little better, daily.</p>
-        <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+        <p className="mt-1 text-xs leading-relaxed text-zinc-400">
           Your personal space to make progress on what matters.
         </p>
       </div>

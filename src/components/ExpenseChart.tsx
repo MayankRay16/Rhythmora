@@ -31,7 +31,7 @@ export default function ExpenseChart({ data }: ExpenseChartProps) {
           <XAxis
             type="number"
             tickFormatter={(value: number) => formatPaise(value)}
-            tick={{ fill: '#71717a', fontSize: 10 }}
+            tick={{ fill: '#a1a1aa', fontSize: 10 }}
             axisLine={false}
             tickLine={false}
           />

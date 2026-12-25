@@ -36,10 +36,10 @@ export default function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
     }
   }
 
-  const fieldClassName = 'mt-1.5 min-h-11 w-full rounded-lg border border-white/[0.08] bg-background px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-accent/60 focus:ring-2 focus:ring-accent/20'
+  const fieldClassName = 'mt-1.5 min-h-11 w-full rounded-lg border border-white/[0.08] bg-background px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-400 focus:border-accent/60 focus:ring-2 focus:ring-accent/20'
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl border border-white/[0.06] bg-card p-4 sm:p-5">
+    <form noValidate onSubmit={handleSubmit} className="rounded-2xl border border-white/[0.06] bg-card p-4 sm:p-5">
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_150px_170px_auto] sm:items-end">
         <div>
           <label htmlFor="task-title" className="text-xs font-medium text-zinc-300">Task title</label>
@@ -72,7 +72,7 @@ export default function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
           </select>
         </div>
         <div>
-          <label htmlFor="task-due-date" className="text-xs font-medium text-zinc-300">Due date <span className="text-zinc-600">(optional)</span></label>
+          <label htmlFor="task-due-date" className="text-xs font-medium text-zinc-300">Due date <span className="text-zinc-400">(optional)</span></label>
           <input
             id="task-due-date"
             type="date"

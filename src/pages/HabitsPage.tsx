@@ -1,5 +1,7 @@
 import { Check, Flame, Pencil, Target, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import EmptyState from '../components/EmptyState'
+import FeedbackMessage from '../components/FeedbackMessage'
 import HabitForm from '../components/HabitForm'
 import useHabits from '../hooks/useHabits'
 import type { Habit } from '../types/habit'
@@ -52,17 +54,13 @@ export default function HabitsPage() {
             Small steps, steady progress
           </p>
           <h2 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-[28px]">Habits</h2>
-          <p className="mt-2 text-sm text-zinc-500">
+          <p className="mt-2 text-sm text-zinc-400">
             {habits.length} daily {habits.length === 1 ? 'habit' : 'habits'} · {completedToday} done today
           </p>
         </div>
       </section>
 
-      {storageWarning && (
-        <p role="alert" className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-200">
-          {storageWarning}
-        </p>
-      )}
+      {storageWarning && <FeedbackMessage tone="warning">{storageWarning}</FeedbackMessage>}
 
       <HabitForm
         key={editingHabit?.id ?? 'new'}
@@ -97,7 +95,7 @@ export default function HabitsPage() {
                       type="button"
                       aria-label={`Rename ${habit.name}`}
                       onClick={() => setEditingHabit(habit)}
-                      className="grid size-9 place-items-center rounded-lg text-zinc-500 transition hover:bg-white/[0.05] hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-accent"
+                      className="grid size-9 place-items-center rounded-lg text-zinc-400 transition hover:bg-white/[0.05] hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <Pencil aria-hidden="true" size={15} />
                     </button>
@@ -105,7 +103,7 @@ export default function HabitsPage() {
                       type="button"
                       aria-label={`Delete ${habit.name}`}
                       onClick={() => handleDelete(habit)}
-                      className="grid size-9 place-items-center rounded-lg text-zinc-500 transition hover:bg-red-400/10 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-accent"
+                      className="grid size-9 place-items-center rounded-lg text-zinc-400 transition hover:bg-red-400/10 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300"
                     >
                       <Trash2 aria-hidden="true" size={15} />
                     </button>
@@ -124,7 +122,7 @@ export default function HabitsPage() {
 
                     return (
                       <div key={date} className="flex min-w-0 flex-col items-center gap-1.5">
-                        <span className={`text-[10px] ${isToday ? 'font-semibold text-accent' : 'text-zinc-500'}`}>
+                        <span className={`text-[10px] ${isToday ? 'font-semibold text-accent' : 'text-zinc-400'}`}>
                           {weekday}
                         </span>
                         <button
@@ -137,7 +135,7 @@ export default function HabitsPage() {
                           onClick={() => toggleHabitDate(habit.id, date)}
                           className={`grid size-8 place-items-center rounded-lg border text-[11px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:size-9 ${
                             beforeCreated
-                              ? 'cursor-not-allowed border-white/[0.04] text-zinc-700'
+                              ? 'cursor-not-allowed border-white/[0.08] text-zinc-400'
                               : isCompleted
                                 ? 'border-accent bg-accent text-white'
                                 : 'border-white/[0.08] bg-white/[0.02] text-zinc-400 hover:border-accent/50 hover:text-zinc-200'
@@ -145,7 +143,7 @@ export default function HabitsPage() {
                         >
                           {isCompleted ? <Check aria-hidden="true" size={14} strokeWidth={2.5} /> : dateNumber}
                         </button>
-                        <span className={`text-[9px] ${isToday ? 'font-medium text-zinc-300' : 'text-zinc-600'}`}>
+                        <span className={`text-[9px] ${isToday ? 'font-medium text-zinc-300' : 'text-zinc-400'}`}>
                           {isToday ? 'Today' : dateNumber}
                         </span>
                       </div>
@@ -157,17 +155,12 @@ export default function HabitsPage() {
           })}
         </ul>
       ) : (
-        <section className="grid min-h-64 place-items-center rounded-2xl border border-dashed border-white/[0.08] bg-white/[0.015] px-5 py-10 text-center">
-          <div className="max-w-sm">
-            <span className="mx-auto grid size-12 place-items-center rounded-xl bg-accent/10 text-accent">
-              <Target aria-hidden="true" size={21} />
-            </span>
-            <h3 className="mt-4 text-sm font-semibold text-zinc-200">Start with one small habit</h3>
-            <p className="mt-1.5 text-sm text-zinc-500">
-              Add a daily habit above, then check in each day. You can update any of the last seven days.
-            </p>
-          </div>
-        </section>
+        <EmptyState
+          title="Start with one small habit"
+          description="Add a daily habit above, then check in each day. You can update any of the last seven days."
+          icon={Target}
+          className="min-h-64 rounded-2xl px-5 py-10"
+        />
       )}
     </div>
   )

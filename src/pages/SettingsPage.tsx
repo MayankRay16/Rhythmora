@@ -1,5 +1,6 @@
 import { Download, Settings as SettingsIcon, Trash2, Upload } from 'lucide-react'
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import FeedbackMessage from '../components/FeedbackMessage'
 import useFinance from '../hooks/useFinance'
 import useHabits from '../hooks/useHabits'
 import useSettings from '../hooks/useSettings'
@@ -9,7 +10,7 @@ import { getLocalDateString } from '../utils/localDate'
 import { LIFEOS_STORAGE_KEYS } from '../utils/storageKeys'
 import type { LifeOSStorageData } from '../utils/lifeosBackup'
 
-const fieldClassName = 'mt-1.5 min-h-11 w-full rounded-lg border border-white/[0.08] bg-background px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-accent/60 focus:ring-2 focus:ring-accent/20'
+const fieldClassName = 'mt-1.5 min-h-11 w-full rounded-lg border border-white/[0.08] bg-background px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-400 focus:border-accent/60 focus:ring-2 focus:ring-accent/20'
 
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'An unexpected error occurred.'
@@ -132,24 +133,18 @@ export default function SettingsPage() {
           Make LifeOS yours
         </p>
         <h2 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-[28px]">Settings</h2>
-        <p className="mt-2 text-sm text-zinc-500">Manage your profile and keep your data safe.</p>
+        <p className="mt-2 text-sm text-zinc-400">Manage your profile and keep your data safe.</p>
       </section>
 
       {warnings.map((warning) => (
-        <p key={warning} role="alert" className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-200">
-          {warning}
-        </p>
+        <FeedbackMessage key={warning} tone="warning">{warning}</FeedbackMessage>
       ))}
-      {dataError && (
-        <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/[0.06] px-4 py-3 text-sm text-red-200">
-          {dataError}
-        </p>
-      )}
+      {dataError && <FeedbackMessage tone="error">{dataError}</FeedbackMessage>}
 
       <section className="rounded-2xl border border-white/[0.06] bg-card p-5 sm:p-6">
         <div className="mb-4">
           <h3 className="text-sm font-semibold text-zinc-100">Profile</h3>
-          <p className="mt-1 text-xs text-zinc-500">Choose how LifeOS greets you.</p>
+          <p className="mt-1 text-xs text-zinc-400">Choose how LifeOS greets you.</p>
         </div>
         <form onSubmit={handleSaveDisplayName} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <div>
@@ -187,12 +182,12 @@ export default function SettingsPage() {
       <section className="rounded-2xl border border-white/[0.06] bg-card p-5 sm:p-6">
         <div className="mb-4">
           <h3 className="text-sm font-semibold text-zinc-100">Your data</h3>
-          <p className="mt-1 text-xs text-zinc-500">Export a backup, restore one, or clear this browser&apos;s LifeOS data.</p>
+          <p className="mt-1 text-xs text-zinc-400">Export a backup, restore one, or clear this browser&apos;s LifeOS data.</p>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
             <h4 className="text-sm font-medium text-zinc-200">Export data</h4>
-            <p className="mt-1.5 text-xs leading-relaxed text-zinc-500">
+            <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
               Download tasks, transactions, budgets, habits, and settings as one dated JSON backup.
             </p>
             <button
@@ -206,7 +201,7 @@ export default function SettingsPage() {
           </div>
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
             <h4 className="text-sm font-medium text-zinc-200">Import data</h4>
-            <p className="mt-1.5 text-xs leading-relaxed text-zinc-500">
+            <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
               Importing a valid backup replaces all current LifeOS data. The file is validated before anything changes.
             </p>
             <label
@@ -228,7 +223,7 @@ export default function SettingsPage() {
         <div className="mt-3 flex flex-col gap-3 rounded-xl border border-red-400/15 bg-red-400/[0.025] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h4 className="text-sm font-medium text-zinc-200">Clear all data</h4>
-            <p className="mt-1 text-xs text-zinc-500">Removes only LifeOS data stored in this browser.</p>
+            <p className="mt-1 text-xs text-zinc-400">Removes only LifeOS data stored in this browser.</p>
           </div>
           <button
             type="button"

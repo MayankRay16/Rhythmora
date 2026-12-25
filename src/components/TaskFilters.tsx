@@ -18,7 +18,7 @@ export default function TaskFilters({ value, counts, onChange }: TaskFiltersProp
           aria-pressed={value === filter}
           onClick={() => onChange(filter)}
           className={`min-h-9 rounded-lg px-3 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
-            value === filter ? 'bg-white/[0.08] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
+            value === filter ? 'bg-white/[0.08] text-zinc-100' : 'text-zinc-400 hover:text-zinc-100'
           }`}
         >
           {filter} <span className="ml-1 text-[10px] opacity-70">{counts[filter]}</span>

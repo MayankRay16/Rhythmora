@@ -25,7 +25,7 @@ export default function SummaryCard({ label, value, detail, change, icon: Icon, 
           <Icon aria-hidden="true" size={17} strokeWidth={1.8} />
         </span>
       </div>
-      <p className="mt-3 text-[11px] text-zinc-500">{detail}</p>
+      <p className="mt-3 text-[11px] text-zinc-400">{detail}</p>
       <p className="mt-3 border-t border-white/[0.06] pt-3 text-[11px] font-medium text-zinc-400">{change}</p>
     </article>
   )
