@@ -1,5 +1,6 @@
 import { CalendarDays, Menu, X } from 'lucide-react'
 import type { RefObject } from 'react'
+import { Link } from 'react-router'
 import useSettings from '../hooks/useSettings'
 
 type TopBarProps = {
@@ -17,10 +18,11 @@ const today = new Intl.DateTimeFormat('en', {
 
 function getInitials(displayName: string) {
   const nameParts = displayName.trim().split(/\s+/).filter(Boolean)
+  if (nameParts.length === 0) return 'G'
   if (nameParts.length > 1) {
     return `${Array.from(nameParts[0])[0]}${Array.from(nameParts[nameParts.length - 1])[0]}`.toUpperCase()
   }
-  return Array.from(displayName.trim()).slice(0, 2).join('').toUpperCase()
+  return Array.from(nameParts[0])[0].toUpperCase()
 }
 
 export default function TopBar({ page, menuButtonRef, sidebarOpen, onMenuClick }: TopBarProps) {
@@ -54,9 +56,14 @@ export default function TopBar({ page, menuButtonRef, sidebarOpen, onMenuClick }
       <div className="flex items-center gap-2 text-xs text-zinc-400 sm:gap-2.5">
         <CalendarDays aria-hidden="true" size={15} className="text-zinc-400" />
         <time dateTime={localDate}>{today}</time>
-        <span className="ml-1 hidden size-8 items-center justify-center rounded-full border border-white/[0.08] bg-card text-[11px] font-medium text-zinc-300 sm:flex">
+        <Link
+          to="/settings"
+          aria-label="Open Settings"
+          title="Open Settings"
+          className="ml-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-white/[0.08] bg-card text-[11px] font-medium text-zinc-300 transition hover:border-white/[0.16] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
           {getInitials(settings.displayName)}
-        </span>
+        </Link>
       </div>
     </header>
   )

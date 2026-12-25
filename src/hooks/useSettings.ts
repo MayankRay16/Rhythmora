@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { DEFAULT_DISPLAY_NAME, type RhythmoraSettings } from '../types/settings'
+import { normalizeDisplayName, type RhythmoraSettings } from '../types/settings'
 import { isRhythmoraSettings } from '../utils/dataValidation'
 import { RHYTHMORA_STORAGE_KEYS } from '../utils/storageKeys'
 
 const STORAGE_WARNING = 'Browser storage is unavailable. Your display name will only be kept until you leave this page.'
 const SETTINGS_UPDATED_EVENT = 'rhythmora:settings-updated'
+const EMPTY_SETTINGS: RhythmoraSettings = { displayName: '' }
 
 type StoredSettings = {
   settings: RhythmoraSettings
@@ -13,36 +14,36 @@ type StoredSettings = {
 
 function readStoredSettings(): StoredSettings {
   if (typeof window === 'undefined') {
-    return { settings: { displayName: DEFAULT_DISPLAY_NAME }, warning: null }
+    return { settings: EMPTY_SETTINGS, warning: null }
   }
 
   let stored: string | null
   try {
     stored = window.localStorage.getItem(RHYTHMORA_STORAGE_KEYS.settings)
   } catch {
-    return { settings: { displayName: DEFAULT_DISPLAY_NAME }, warning: STORAGE_WARNING }
+    return { settings: EMPTY_SETTINGS, warning: STORAGE_WARNING }
   }
 
-  if (stored === null) return { settings: { displayName: DEFAULT_DISPLAY_NAME }, warning: null }
+  if (stored === null) return { settings: EMPTY_SETTINGS, warning: null }
 
   let parsed: unknown
   try {
     parsed = JSON.parse(stored)
   } catch {
     return {
-      settings: { displayName: DEFAULT_DISPLAY_NAME },
+      settings: EMPTY_SETTINGS,
       warning: 'Saved settings could not be read. Saving your display name will replace them.',
     }
   }
 
   if (!isRhythmoraSettings(parsed)) {
     return {
-      settings: { displayName: DEFAULT_DISPLAY_NAME },
+      settings: EMPTY_SETTINGS,
       warning: 'Saved settings were not in the expected format. Saving your display name will replace them.',
     }
   }
 
-  return { settings: { displayName: parsed.displayName.trim() }, warning: null }
+  return { settings: { displayName: normalizeDisplayName(parsed.displayName) }, warning: null }
 }
 
 export default function useSettings() {
@@ -61,7 +62,7 @@ export default function useSettings() {
   }, [])
 
   const saveDisplayName = (displayName: string) => {
-    const nextSettings = { displayName: displayName.trim() }
+    const nextSettings = { displayName: normalizeDisplayName(displayName) }
     try {
       window.localStorage.setItem(RHYTHMORA_STORAGE_KEYS.settings, JSON.stringify(nextSettings))
       setSettings(nextSettings)

@@ -61,5 +61,5 @@ export function isFinanceData(value: unknown): value is FinanceData {
 
 export function isRhythmoraSettings(value: unknown): value is RhythmoraSettings {
   return isRecord(value) && Object.keys(value).length === 1 &&
-    typeof value.displayName === 'string' && value.displayName.trim().length > 0
+    typeof value.displayName === 'string'
 }

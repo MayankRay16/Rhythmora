@@ -37,8 +37,8 @@ export default function SettingsPage() {
   const handleSaveDisplayName = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const trimmedName = displayName.trim()
-    if (!trimmedName) {
-      setDisplayNameError('Enter a display name.')
+    if (trimmedName.toLocaleLowerCase() === 'guest') {
+      setDisplayNameError('Choose a name other than Guest, or leave this blank to use the guest profile.')
       nameInputRef.current?.focus()
       return
     }
@@ -149,7 +149,7 @@ export default function SettingsPage() {
       <section className="rounded-2xl border border-white/[0.06] bg-card p-5 sm:p-6">
         <div className="mb-4">
           <h3 className="text-sm font-semibold text-zinc-100">Profile</h3>
-          <p className="mt-1 text-xs text-zinc-400">Choose how Rhythmora greets you.</p>
+          <p className="mt-1 text-xs text-zinc-400">Choose how Rhythmora greets you, or leave blank to use Guest.</p>
         </div>
         <form onSubmit={handleSaveDisplayName} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <div>
@@ -159,6 +159,7 @@ export default function SettingsPage() {
               id="settings-display-name"
               autoComplete="name"
               value={displayName}
+              placeholder="Your name"
               onChange={(event) => {
                 setDisplayName(event.target.value)
                 setSaveMessage('')

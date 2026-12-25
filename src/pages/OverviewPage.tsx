@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarDays, Check, CheckSquare, IndianRupee, Target } from 'lucide-react'
 import { Link } from 'react-router'
+import { useState, type FormEvent } from 'react'
 import EmptyState from '../components/EmptyState'
 import useHabits from '../hooks/useHabits'
 import useTasks from '../hooks/useTasks'
@@ -105,7 +106,10 @@ function FinanceSummaryCard({
 export default function OverviewPage() {
   const GreetingIcon = greetingIcon
   const today = getLocalDateString()
-  const { settings } = useSettings()
+  const { settings, storageWarning, saveDisplayName } = useSettings()
+  const [namePromptDismissed, setNamePromptDismissed] = useState(false)
+  const [namePromptValue, setNamePromptValue] = useState('')
+  const [namePromptError, setNamePromptError] = useState('')
   const { habits } = useHabits()
   const { tasks, toggleTask } = useTasks()
   const { transactions, budgets } = useFinance()
@@ -155,6 +159,22 @@ export default function OverviewPage() {
     })
     .slice(0, 3)
 
+  const handleSaveNamePrompt = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const trimmedName = namePromptValue.trim()
+    if (!trimmedName || trimmedName.toLocaleLowerCase() === 'guest') {
+      setNamePromptError('Enter a name other than Guest.')
+      return
+    }
+
+    if (saveDisplayName(trimmedName)) {
+      setNamePromptError('')
+      setNamePromptDismissed(true)
+    } else {
+      setNamePromptError(storageWarning ?? 'Your name could not be saved.')
+    }
+  }
+
   return (
     <div className="space-y-8">
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -164,9 +184,50 @@ export default function OverviewPage() {
             A little more intentional, every day
           </p>
           <h2 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-[28px]">
-            {getTimeGreeting()}, {settings.displayName}
+            {getTimeGreeting()}, {settings.displayName || 'Guest'}
           </h2>
           <p className="mt-2 text-sm text-zinc-400">A clear view of your goals, habits, and momentum.</p>
+          {!settings.displayName && !namePromptDismissed && (
+            <div className="mt-4 max-w-lg rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-xs font-medium text-zinc-300">Add your name for a personal greeting</p>
+                <button
+                  type="button"
+                  onClick={() => setNamePromptDismissed(true)}
+                  className="min-h-8 shrink-0 rounded-md px-2 text-xs text-zinc-400 transition hover:bg-white/[0.06] hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  Dismiss
+                </button>
+              </div>
+              <form onSubmit={handleSaveNamePrompt} className="mt-2 flex flex-col gap-2 sm:flex-row">
+                <label htmlFor="overview-display-name" className="sr-only">Your name</label>
+                <input
+                  id="overview-display-name"
+                  autoComplete="given-name"
+                  value={namePromptValue}
+                  onChange={(event) => {
+                    setNamePromptValue(event.target.value)
+                    setNamePromptError('')
+                  }}
+                  className="min-h-10 min-w-0 flex-1 rounded-lg border border-white/[0.08] bg-background px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-400 focus:border-accent/60 focus:ring-2 focus:ring-accent/20"
+                  placeholder="Your name"
+                  aria-invalid={Boolean(namePromptError)}
+                  aria-describedby={namePromptError ? 'overview-name-error' : undefined}
+                />
+                <button
+                  type="submit"
+                  className="min-h-10 rounded-lg bg-accent px-4 text-sm font-medium text-white transition hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  Save
+                </button>
+              </form>
+              {namePromptError && (
+                <p id="overview-name-error" role="alert" className="mt-2 text-xs text-red-300">
+                  {namePromptError}
+                </p>
+              )}
+            </div>
+          )}
         </div>
         <span className="w-fit rounded-full border border-white/[0.07] bg-white/[0.025] px-3 py-1.5 text-[11px] text-zinc-400">
           Your personal overview

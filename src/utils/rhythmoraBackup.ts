@@ -1,7 +1,7 @@
 import type { FinanceData } from '../types/finance'
 import type { Habit } from '../types/habit'
 import type { Task } from '../types/task'
-import type { RhythmoraSettings } from '../types/settings'
+import { normalizeDisplayName, type RhythmoraSettings } from '../types/settings'
 import {
   isFinanceData,
   isHabit,
@@ -98,7 +98,13 @@ function serializeStorageData(data: RhythmoraStorageData): StorageChange[] {
 }
 
 export function replaceRhythmoraData(data: RhythmoraStorageData, storage: Storage = window.localStorage) {
-  applyStorageChanges(serializeStorageData(data), storage)
+  const normalizedData: RhythmoraStorageData = {
+    ...data,
+    [RHYTHMORA_STORAGE_KEYS.settings]: {
+      displayName: normalizeDisplayName(data[RHYTHMORA_STORAGE_KEYS.settings].displayName),
+    },
+  }
+  applyStorageChanges(serializeStorageData(normalizedData), storage)
 }
 
 export function clearRhythmoraData(storage: Storage = window.localStorage) {

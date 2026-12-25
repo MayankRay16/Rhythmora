@@ -2,4 +2,7 @@ export type RhythmoraSettings = {
   displayName: string
 }
 
-export const DEFAULT_DISPLAY_NAME = 'Mayank'
+export function normalizeDisplayName(displayName: string) {
+  const trimmedName = displayName.trim()
+  return trimmedName.toLocaleLowerCase() === 'guest' ? '' : trimmedName
+}
