@@ -1,6 +1,8 @@
-import { ArrowRight, CalendarDays, Check, CheckSquare } from 'lucide-react'
+import { ArrowRight, CalendarDays, Check, CheckSquare, IndianRupee } from 'lucide-react'
+import { Fragment } from 'react'
 import { Link } from 'react-router'
 import useTasks from '../hooks/useTasks'
+import useFinance from '../hooks/useFinance'
 import {
   displayName,
   greetingIcon,
@@ -12,6 +14,7 @@ import {
 } from '../data/dashboard'
 import SummaryCard from '../components/SummaryCard'
 import type { Task } from '../types/task'
+import { formatPaise } from '../utils/finance'
 import { getLocalDateString } from '../utils/localDate'
 
 const priorityRank = { High: 0, Medium: 1, Low: 2 }
@@ -28,11 +31,84 @@ function formatDueDate(value: string) {
     .format(new Date(year, month - 1, day))
 }
 
+function FinanceSummaryCard({
+  balancePaise,
+  incomePaise,
+  expensesPaise,
+  budgetPaise,
+  hasTransactions,
+}: {
+  balancePaise: number
+  incomePaise: number
+  expensesPaise: number
+  budgetPaise: number | undefined
+  hasTransactions: boolean
+}) {
+  return (
+    <article className="rounded-2xl border border-white/[0.06] bg-card p-5 transition-colors hover:border-white/[0.1] sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[12px] font-medium text-zinc-400">This month&apos;s balance</p>
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent">
+          <IndianRupee aria-hidden="true" size={17} strokeWidth={1.8} />
+        </span>
+      </div>
+      {hasTransactions ? (
+        <>
+          <p className="mt-3 text-[26px] font-semibold leading-none tracking-tight text-zinc-100">
+            {formatPaise(balancePaise)}
+          </p>
+          <div className="mt-3 space-y-1 text-[11px] text-zinc-500">
+            <p className="flex justify-between gap-2">
+              <span>Income</span>
+              <span className="text-zinc-300">{formatPaise(incomePaise)}</span>
+            </p>
+            <p className="flex justify-between gap-2">
+              <span>Expenses</span>
+              <span className="text-zinc-300">{formatPaise(expensesPaise)}</span>
+            </p>
+          </div>
+          <p className="mt-3 border-t border-white/[0.06] pt-3 text-[11px] font-medium text-zinc-400">
+            {budgetPaise === undefined
+              ? 'No budget set'
+              : `${Math.round((expensesPaise / budgetPaise) * 100)}% of monthly budget used`}
+          </p>
+        </>
+      ) : (
+        <div className="mt-3 border-t border-white/[0.06] pt-3">
+          <p className="text-[11px] text-zinc-400">No transactions this month</p>
+          <Link
+            to="/finance"
+            className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-accent transition hover:text-accent/80 focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            Add transactions <ArrowRight aria-hidden="true" size={13} />
+          </Link>
+        </div>
+      )}
+    </article>
+  )
+}
+
 export default function OverviewPage() {
   const GreetingIcon = greetingIcon
   const currentDay = new Intl.DateTimeFormat('en', { weekday: 'short' }).format(new Date())
   const today = getLocalDateString()
   const { tasks, toggleTask } = useTasks()
+  const { transactions, budgets } = useFinance()
+  const currentMonth = today.slice(0, 7)
+  const monthTransactions = transactions.filter((transaction) => transaction.date.slice(0, 7) === currentMonth)
+  const incomePaise = monthTransactions
+    .filter((transaction) => transaction.type === 'Income')
+    .reduce((sum, transaction) => sum + transaction.amountPaise, 0)
+  const expensesPaise = monthTransactions
+    .filter((transaction) => transaction.type === 'Expense')
+    .reduce((sum, transaction) => sum + transaction.amountPaise, 0)
+  const financeSummary = {
+    balancePaise: incomePaise - expensesPaise,
+    incomePaise,
+    expensesPaise,
+    budgetPaise: budgets[currentMonth],
+    hasTransactions: monthTransactions.length > 0,
+  }
   const activeTasks = tasks.filter((task) => !task.completed)
   const completedTasks = tasks.length - activeTasks.length
   const taskSummary = {
@@ -84,7 +160,12 @@ export default function OverviewPage() {
           icon={CheckSquare}
           tone={taskSummary.tone}
         />
-        {summaryCards.map((card) => <SummaryCard key={card.label} {...card} />)}
+        {summaryCards.map((card, index) => (
+          <Fragment key={card.label}>
+            <SummaryCard {...card} />
+            {index === 0 && <FinanceSummaryCard {...financeSummary} />}
+          </Fragment>
+        ))}
       </section>
 
       <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">

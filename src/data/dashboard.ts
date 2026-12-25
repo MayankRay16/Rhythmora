@@ -4,7 +4,6 @@ import {
   BarChart3,
   CheckSquare,
   CircleDollarSign,
-  IndianRupee,
   LayoutDashboard,
   Settings,
   Sparkles,
@@ -24,14 +23,6 @@ export const navigation: { label: Section; path: string; icon: LucideIcon }[] = 
 
 export const displayName = 'Mayank'
 export const habitStreakDays = 8
-export const savingsSaved = 24000
-export const savingsGoal = 35000
-export const savingsFormatter = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  maximumFractionDigits: 0,
-})
-export const savingsProgressPercent = Math.round((savingsSaved / savingsGoal) * 100)
 
 export const weeklyActivity = [
   { day: 'Mon', value: 54 },
@@ -56,14 +47,6 @@ export const summaryCards = [
     change: 'Keep your rhythm',
     icon: Target,
     tone: 'blue' as const,
-  },
-  {
-    label: 'Monthly savings',
-    value: savingsFormatter.format(savingsSaved),
-    detail: `of ${savingsFormatter.format(savingsGoal)} goal`,
-    change: `${savingsProgressPercent}% of your goal`,
-    icon: IndianRupee,
-    tone: 'accent' as const,
   },
   {
     label: 'Productivity',
