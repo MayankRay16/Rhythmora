@@ -50,14 +50,6 @@ export const productivityTrend = '+6.2%'
 
 export const summaryCards = [
   {
-    label: 'Tasks completed',
-    value: '12',
-    detail: 'of 16 tasks this week',
-    change: '+3 from last week',
-    icon: CheckSquare,
-    tone: 'accent' as const,
-  },
-  {
     label: 'Habit streak',
     value: `${habitStreakDays} days`,
     detail: 'your best is 14 days',
@@ -81,12 +73,6 @@ export const summaryCards = [
     icon: Activity,
     tone: 'blue' as const,
   },
-]
-
-export const focusItems = [
-  { title: 'Review project roadmap', time: '10:30 AM', tag: 'Deep work', complete: true },
-  { title: 'Plan the week ahead', time: '1:00 PM', tag: 'Planning', complete: false },
-  { title: 'Read for 20 minutes', time: '8:30 PM', tag: 'Personal', complete: false },
 ]
 
 export const greetingIcon = Sparkles

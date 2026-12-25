@@ -1,8 +1,8 @@
-import { ArrowRight, Check, Clock3 } from 'lucide-react'
+import { ArrowRight, CalendarDays, Check, CheckSquare } from 'lucide-react'
 import { Link } from 'react-router'
+import useTasks from '../hooks/useTasks'
 import {
   displayName,
-  focusItems,
   greetingIcon,
   habitStreakDays,
   productivityAverage,
@@ -11,10 +11,51 @@ import {
   weeklyActivity,
 } from '../data/dashboard'
 import SummaryCard from '../components/SummaryCard'
+import type { Task } from '../types/task'
+import { getLocalDateString } from '../utils/localDate'
+
+const priorityRank = { High: 0, Medium: 1, Low: 2 }
+
+function getDueGroup(task: Task, today: string) {
+  if (task.dueDate && task.dueDate < today) return 0
+  if (task.dueDate === today) return 1
+  return 2
+}
+
+function formatDueDate(value: string) {
+  const [year, month, day] = value.split('-').map(Number)
+  return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' })
+    .format(new Date(year, month - 1, day))
+}
 
 export default function OverviewPage() {
   const GreetingIcon = greetingIcon
   const currentDay = new Intl.DateTimeFormat('en', { weekday: 'short' }).format(new Date())
+  const today = getLocalDateString()
+  const { tasks, toggleTask } = useTasks()
+  const activeTasks = tasks.filter((task) => !task.completed)
+  const completedTasks = tasks.length - activeTasks.length
+  const taskSummary = {
+    label: 'Tasks completed',
+    value: String(completedTasks),
+    detail: `of ${tasks.length} total tasks`,
+    change: `${activeTasks.length} active tasks`,
+    tone: 'accent' as const,
+  }
+  const focusTasks = [...activeTasks]
+    .sort((left, right) => {
+      const dueGroupDifference = getDueGroup(left, today) - getDueGroup(right, today)
+      if (dueGroupDifference !== 0) return dueGroupDifference
+
+      const priorityDifference = priorityRank[left.priority] - priorityRank[right.priority]
+      if (priorityDifference !== 0) return priorityDifference
+
+      if (left.dueDate && right.dueDate) return left.dueDate.localeCompare(right.dueDate)
+      if (left.dueDate) return -1
+      if (right.dueDate) return 1
+      return left.title.localeCompare(right.title)
+    })
+    .slice(0, 3)
 
   return (
     <div className="space-y-8">
@@ -35,6 +76,14 @@ export default function OverviewPage() {
       </section>
 
       <section aria-label="Life summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <SummaryCard
+          label={taskSummary.label}
+          value={taskSummary.value}
+          detail={taskSummary.detail}
+          change={taskSummary.change}
+          icon={CheckSquare}
+          tone={taskSummary.tone}
+        />
         {summaryCards.map((card) => <SummaryCard key={card.label} {...card} />)}
       </section>
 
@@ -49,28 +98,43 @@ export default function OverviewPage() {
               View tasks <ArrowRight aria-hidden="true" size={13} />
             </Link>
           </div>
-          <ul className="divide-y divide-white/[0.06]">
-            {focusItems.map((item) => (
-              <li key={item.title} className="flex items-center gap-3 py-3.5 first:pt-1 last:pb-1">
-                <span className={`grid size-[18px] shrink-0 place-items-center rounded-full border ${
-                  item.complete ? 'border-accent bg-accent text-white' : 'border-zinc-700 text-transparent'
-                }`}>
-                  <Check aria-hidden="true" size={11} strokeWidth={2.5} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className={`truncate text-[13px] font-medium ${item.complete ? 'text-zinc-500 line-through' : 'text-zinc-200'}`}>
-                    {item.title}
-                  </p>
-                  <p className="mt-1 flex items-center gap-1 text-[11px] text-zinc-500">
-                    <Clock3 aria-hidden="true" size={11} /> {item.time}
-                  </p>
-                </div>
-                <span className="hidden rounded-md bg-white/[0.04] px-2 py-1 text-[10px] text-zinc-400 sm:inline-flex">
-                  {item.tag}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {focusTasks.length > 0 ? (
+            <ul className="divide-y divide-white/[0.06]">
+              {focusTasks.map((task) => (
+                <li key={task.id} className="flex items-center gap-3 py-3.5 first:pt-1 last:pb-1">
+                  <button
+                    type="button"
+                    aria-label={`Mark ${task.title} complete`}
+                    onClick={() => toggleTask(task.id)}
+                    className="grid size-[18px] shrink-0 place-items-center rounded-full border border-zinc-700 text-transparent transition hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <Check aria-hidden="true" size={11} strokeWidth={2.5} />
+                  </button>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] font-medium text-zinc-200">{task.title}</p>
+                    <p className="mt-1 flex items-center gap-1 text-[11px] text-zinc-500">
+                      <CalendarDays aria-hidden="true" size={11} />
+                      {task.dueDate ? formatDueDate(task.dueDate) : 'No due date'}
+                    </p>
+                  </div>
+                  <span className="inline-flex rounded-md bg-white/[0.04] px-2 py-1 text-[10px] text-zinc-400">
+                    {task.priority}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="py-5 text-center">
+              <p className="text-sm font-medium text-zinc-300">You’re all caught up.</p>
+              <p className="mt-1 text-xs text-zinc-500">Add a task whenever something new comes up.</p>
+              <Link
+                to="/tasks"
+                className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-accent transition hover:text-accent/80 focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                Add a task <ArrowRight aria-hidden="true" size={13} />
+              </Link>
+            </div>
+          )}
         </section>
 
         <section className="rounded-2xl border border-white/[0.06] bg-card p-5 sm:p-6">
