@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
-import { DEFAULT_DISPLAY_NAME, type LifeOSSettings } from '../types/settings'
-import { isLifeOSSettings } from '../utils/dataValidation'
-import { LIFEOS_STORAGE_KEYS } from '../utils/storageKeys'
+import { DEFAULT_DISPLAY_NAME, type RhythmoraSettings } from '../types/settings'
+import { isRhythmoraSettings } from '../utils/dataValidation'
+import { RHYTHMORA_STORAGE_KEYS } from '../utils/storageKeys'
 
 const STORAGE_WARNING = 'Browser storage is unavailable. Your display name will only be kept until you leave this page.'
-const SETTINGS_UPDATED_EVENT = 'lifeos:settings-updated'
+const SETTINGS_UPDATED_EVENT = 'rhythmora:settings-updated'
 
 type StoredSettings = {
-  settings: LifeOSSettings
+  settings: RhythmoraSettings
   warning: string | null
 }
 
@@ -18,7 +18,7 @@ function readStoredSettings(): StoredSettings {
 
   let stored: string | null
   try {
-    stored = window.localStorage.getItem(LIFEOS_STORAGE_KEYS.settings)
+    stored = window.localStorage.getItem(RHYTHMORA_STORAGE_KEYS.settings)
   } catch {
     return { settings: { displayName: DEFAULT_DISPLAY_NAME }, warning: STORAGE_WARNING }
   }
@@ -35,7 +35,7 @@ function readStoredSettings(): StoredSettings {
     }
   }
 
-  if (!isLifeOSSettings(parsed)) {
+  if (!isRhythmoraSettings(parsed)) {
     return {
       settings: { displayName: DEFAULT_DISPLAY_NAME },
       warning: 'Saved settings were not in the expected format. Saving your display name will replace them.',
@@ -63,7 +63,7 @@ export default function useSettings() {
   const saveDisplayName = (displayName: string) => {
     const nextSettings = { displayName: displayName.trim() }
     try {
-      window.localStorage.setItem(LIFEOS_STORAGE_KEYS.settings, JSON.stringify(nextSettings))
+      window.localStorage.setItem(RHYTHMORA_STORAGE_KEYS.settings, JSON.stringify(nextSettings))
       setSettings(nextSettings)
       setStorageWarning(null)
       window.dispatchEvent(new Event(SETTINGS_UPDATED_EVENT))

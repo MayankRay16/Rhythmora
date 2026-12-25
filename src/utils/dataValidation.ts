@@ -1,7 +1,7 @@
 import { transactionTypes, type FinanceData, type FinanceTransaction } from '../types/finance'
 import type { Habit } from '../types/habit'
 import { taskPriorities, type Task } from '../types/task'
-import type { LifeOSSettings } from '../types/settings'
+import type { RhythmoraSettings } from '../types/settings'
 import { isValidDateString } from './localDate'
 import { isValidMonthKey } from './finance'
 
@@ -59,7 +59,7 @@ export function isFinanceData(value: unknown): value is FinanceData {
   return Object.entries(value.budgets).every(([month, amount]) => isFinanceBudget(month, amount))
 }
 
-export function isLifeOSSettings(value: unknown): value is LifeOSSettings {
+export function isRhythmoraSettings(value: unknown): value is RhythmoraSettings {
   return isRecord(value) && Object.keys(value).length === 1 &&
     typeof value.displayName === 'string' && value.displayName.trim().length > 0
 }

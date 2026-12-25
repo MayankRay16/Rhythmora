@@ -1,4 +1,4 @@
-export type LifeOSSettings = {
+export type RhythmoraSettings = {
   displayName: string
 }
 

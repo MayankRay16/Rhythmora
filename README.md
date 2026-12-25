@@ -2,6 +2,8 @@
 
 Rhythmora is a personal dashboard for organizing everyday tasks, habits, and finances.
 
+Live app: [rhythmora.vercel.app](https://rhythmora.vercel.app/)
+
 ## Features
 
 - Create, prioritize, and track tasks

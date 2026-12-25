@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { Habit } from '../types/habit'
 import { getLocalDateString } from '../utils/localDate'
 import { isHabit } from '../utils/dataValidation'
-import { LIFEOS_STORAGE_KEYS } from '../utils/storageKeys'
+import { RHYTHMORA_STORAGE_KEYS } from '../utils/storageKeys'
 
 const STORAGE_WARNING = 'Browser storage is unavailable. Habits will only be kept until you leave this page.'
 
@@ -16,7 +16,7 @@ function readStoredHabits(): StoredHabits {
 
   let stored: string | null
   try {
-    stored = window.localStorage.getItem(LIFEOS_STORAGE_KEYS.habits)
+    stored = window.localStorage.getItem(RHYTHMORA_STORAGE_KEYS.habits)
   } catch {
     return { habits: [], warning: STORAGE_WARNING }
   }
@@ -67,7 +67,7 @@ export default function useHabits() {
     habitsRef.current = nextHabits
     setHabits(nextHabits)
     try {
-      window.localStorage.setItem(LIFEOS_STORAGE_KEYS.habits, JSON.stringify(nextHabits))
+      window.localStorage.setItem(RHYTHMORA_STORAGE_KEYS.habits, JSON.stringify(nextHabits))
       setStorageWarning(null)
     } catch {
       setStorageWarning(STORAGE_WARNING)

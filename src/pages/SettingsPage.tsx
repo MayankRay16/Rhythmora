@@ -5,10 +5,15 @@ import useFinance from '../hooks/useFinance'
 import useHabits from '../hooks/useHabits'
 import useSettings from '../hooks/useSettings'
 import useTasks from '../hooks/useTasks'
-import { clearLifeOSData, createLifeOSBackup, isLifeOSBackup, replaceLifeOSData } from '../utils/lifeosBackup'
+import {
+  clearRhythmoraData,
+  createRhythmoraBackup,
+  isRhythmoraBackup,
+  replaceRhythmoraData,
+} from '../utils/rhythmoraBackup'
 import { getLocalDateString } from '../utils/localDate'
-import { LIFEOS_STORAGE_KEYS } from '../utils/storageKeys'
-import type { LifeOSStorageData } from '../utils/lifeosBackup'
+import { RHYTHMORA_STORAGE_KEYS } from '../utils/storageKeys'
+import type { RhythmoraStorageData } from '../utils/rhythmoraBackup'
 
 const fieldClassName = 'mt-1.5 min-h-11 w-full rounded-lg border border-white/[0.08] bg-background px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-400 focus:border-accent/60 focus:ring-2 focus:ring-accent/20'
 
@@ -48,13 +53,13 @@ export default function SettingsPage() {
     let downloadUrl: string | undefined
     let downloadLink: HTMLAnchorElement | undefined
     try {
-      const data: LifeOSStorageData = {
-        [LIFEOS_STORAGE_KEYS.tasks]: tasks,
-        [LIFEOS_STORAGE_KEYS.finance]: { transactions, budgets },
-        [LIFEOS_STORAGE_KEYS.habits]: habits,
-        [LIFEOS_STORAGE_KEYS.settings]: settings,
+      const data: RhythmoraStorageData = {
+        [RHYTHMORA_STORAGE_KEYS.tasks]: tasks,
+        [RHYTHMORA_STORAGE_KEYS.finance]: { transactions, budgets },
+        [RHYTHMORA_STORAGE_KEYS.habits]: habits,
+        [RHYTHMORA_STORAGE_KEYS.settings]: settings,
       }
-      const backup = createLifeOSBackup(data)
+      const backup = createRhythmoraBackup(data)
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
       downloadUrl = URL.createObjectURL(blob)
       downloadLink = document.createElement('a')
@@ -92,7 +97,7 @@ export default function SettingsPage() {
         return
       }
 
-      if (!isLifeOSBackup(parsed)) {
+      if (!isRhythmoraBackup(parsed)) {
         setDataError('This is not a valid Rhythmora backup. Your saved data was not changed.')
         return
       }
@@ -102,7 +107,7 @@ export default function SettingsPage() {
       )
       if (!confirmed) return
 
-      replaceLifeOSData(parsed.data)
+      replaceRhythmoraData(parsed.data)
       window.location.reload()
     } catch (error) {
       setDataError(`Import failed: ${getErrorMessage(error)}`)
@@ -118,7 +123,7 @@ export default function SettingsPage() {
     )) return
 
     try {
-      clearLifeOSData()
+      clearRhythmoraData()
       window.location.reload()
     } catch (error) {
       setDataError(`Could not clear Rhythmora data: ${getErrorMessage(error)}`)

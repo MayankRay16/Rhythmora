@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { Task, TaskDraft } from '../types/task'
 import { getLocalDateString } from '../utils/localDate'
 import { isTask } from '../utils/dataValidation'
-import { LIFEOS_STORAGE_KEYS } from '../utils/storageKeys'
+import { RHYTHMORA_STORAGE_KEYS } from '../utils/storageKeys'
 
 const STORAGE_WARNING = 'Browser storage is unavailable. Tasks will only be kept until you leave this page.'
 
@@ -16,7 +16,7 @@ function readStoredTasks(): StoredTasks {
 
   let stored: string | null
   try {
-    stored = window.localStorage.getItem(LIFEOS_STORAGE_KEYS.tasks)
+    stored = window.localStorage.getItem(RHYTHMORA_STORAGE_KEYS.tasks)
   } catch {
     return { tasks: [], warning: STORAGE_WARNING }
   }
@@ -64,7 +64,7 @@ export default function useTasks() {
     setTasks(nextTasks)
 
     try {
-      window.localStorage.setItem(LIFEOS_STORAGE_KEYS.tasks, JSON.stringify(nextTasks))
+      window.localStorage.setItem(RHYTHMORA_STORAGE_KEYS.tasks, JSON.stringify(nextTasks))
       setStorageWarning(null)
     } catch {
       setStorageWarning(STORAGE_WARNING)

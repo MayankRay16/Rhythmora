@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { type FinanceData, type TransactionDraft } from '../types/finance'
 import { isFinanceBudget, isFinanceTransaction } from '../utils/dataValidation'
-import { LIFEOS_STORAGE_KEYS } from '../utils/storageKeys'
+import { RHYTHMORA_STORAGE_KEYS } from '../utils/storageKeys'
 
 const STORAGE_WARNING = 'Browser storage is unavailable. Finance changes will only be kept until you leave this page.'
 
@@ -16,7 +16,7 @@ function readStoredFinance(): StoredFinance {
 
   let stored: string | null
   try {
-    stored = window.localStorage.getItem(LIFEOS_STORAGE_KEYS.finance)
+    stored = window.localStorage.getItem(RHYTHMORA_STORAGE_KEYS.finance)
   } catch {
     return { data: emptyData, warning: STORAGE_WARNING }
   }
@@ -85,7 +85,7 @@ export default function useFinance() {
     dataRef.current = nextData
     setData(nextData)
     try {
-      window.localStorage.setItem(LIFEOS_STORAGE_KEYS.finance, JSON.stringify(nextData))
+      window.localStorage.setItem(RHYTHMORA_STORAGE_KEYS.finance, JSON.stringify(nextData))
       setStorageWarning(null)
     } catch {
       setStorageWarning(STORAGE_WARNING)
