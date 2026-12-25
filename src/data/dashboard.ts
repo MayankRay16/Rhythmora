@@ -22,7 +22,6 @@ export const navigation: { label: Section; path: string; icon: LucideIcon }[] = 
 ]
 
 export const displayName = 'Mayank'
-export const habitStreakDays = 8
 
 export const weeklyActivity = [
   { day: 'Mon', value: 54 },
@@ -40,14 +39,6 @@ export const productivityAverage = Math.round(
 export const productivityTrend = '+6.2%'
 
 export const summaryCards = [
-  {
-    label: 'Habit streak',
-    value: `${habitStreakDays} days`,
-    detail: 'your best is 14 days',
-    change: 'Keep your rhythm',
-    icon: Target,
-    tone: 'blue' as const,
-  },
   {
     label: 'Productivity',
     value: `${productivityAverage}%`,

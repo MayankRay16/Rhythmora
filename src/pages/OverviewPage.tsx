@@ -1,12 +1,11 @@
-import { ArrowRight, CalendarDays, Check, CheckSquare, IndianRupee } from 'lucide-react'
-import { Fragment } from 'react'
+import { ArrowRight, CalendarDays, Check, CheckSquare, IndianRupee, Target } from 'lucide-react'
 import { Link } from 'react-router'
+import useHabits from '../hooks/useHabits'
 import useTasks from '../hooks/useTasks'
 import useFinance from '../hooks/useFinance'
 import {
   displayName,
   greetingIcon,
-  habitStreakDays,
   productivityAverage,
   productivityTrend,
   summaryCards,
@@ -15,6 +14,7 @@ import {
 import SummaryCard from '../components/SummaryCard'
 import type { Task } from '../types/task'
 import { formatPaise } from '../utils/finance'
+import { getBestStreak, getCurrentStreak } from '../utils/habits'
 import { getLocalDateString } from '../utils/localDate'
 
 const priorityRank = { High: 0, Medium: 1, Low: 2 }
@@ -92,8 +92,13 @@ export default function OverviewPage() {
   const GreetingIcon = greetingIcon
   const currentDay = new Intl.DateTimeFormat('en', { weekday: 'short' }).format(new Date())
   const today = getLocalDateString()
+  const { habits } = useHabits()
   const { tasks, toggleTask } = useTasks()
   const { transactions, budgets } = useFinance()
+  const habitCompletionDates = [...new Set(habits.flatMap((habit) => habit.completedDates))]
+  const habitCurrentStreak = getCurrentStreak(habitCompletionDates, today)
+  const habitBestStreak = getBestStreak(habitCompletionDates, today)
+  const habitsDoneToday = habits.filter((habit) => habit.completedDates.includes(today)).length
   const currentMonth = today.slice(0, 7)
   const monthTransactions = transactions.filter((transaction) => transaction.date.slice(0, 7) === currentMonth)
   const incomePaise = monthTransactions
@@ -160,11 +165,21 @@ export default function OverviewPage() {
           icon={CheckSquare}
           tone={taskSummary.tone}
         />
-        {summaryCards.map((card, index) => (
-          <Fragment key={card.label}>
-            <SummaryCard {...card} />
-            {index === 0 && <FinanceSummaryCard {...financeSummary} />}
-          </Fragment>
+        <SummaryCard
+          label="Habit streak"
+          value={`${habitCurrentStreak} days`}
+          detail={habits.length === 0
+            ? 'No habits added yet'
+            : `your best is ${habitBestStreak} ${habitBestStreak === 1 ? 'day' : 'days'}`}
+          change={habits.length === 0
+            ? 'Build a daily rhythm'
+            : `${habitsDoneToday} of ${habits.length} habits done today`}
+          icon={Target}
+          tone="blue"
+        />
+        <FinanceSummaryCard {...financeSummary} />
+        {summaryCards.map((card) => (
+          <SummaryCard key={card.label} {...card} />
         ))}
       </section>
 
@@ -252,10 +267,20 @@ export default function OverviewPage() {
 
       <section className="flex flex-col gap-3 rounded-2xl border border-accent/15 bg-accent/[0.045] p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
-          <p className="text-sm font-medium text-zinc-200">You’re building a good rhythm.</p>
-          <p className="mt-1 text-xs text-zinc-500">You showed up for your habits {habitStreakDays} days in a row. Keep going.</p>
+          <p className="text-sm font-medium text-zinc-200">
+            {habitCurrentStreak > 0 ? 'You’re building a good rhythm.' : 'Make today a fresh start.'}
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">
+            {habitCurrentStreak > 0
+              ? `Your current habit streak is ${habitCurrentStreak} ${habitCurrentStreak === 1 ? 'day' : 'days'}. Check in today to keep it going.`
+              : 'Choose a small habit and check it off to begin your streak.'}
+          </p>
         </div>
-        <span className="text-xs font-medium text-accent">{habitStreakDays} day streak</span>
+        <span className="text-xs font-medium text-accent">
+          {habitCurrentStreak > 0
+            ? `${habitCurrentStreak} ${habitCurrentStreak === 1 ? 'day' : 'days'} streak`
+            : habits.length === 0 ? 'No habits yet' : 'Start today'}
+        </span>
       </section>
     </div>
   )
