@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import AppLayout from './components/AppLayout'
 import ComingSoonPage from './pages/ComingSoonPage'
+import FinancePage from './pages/FinancePage'
 import OverviewPage from './pages/OverviewPage'
 import TasksPage from './pages/TasksPage'
 
@@ -11,7 +12,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<OverviewPage />} />
           <Route path="/tasks" element={<TasksPage />} />
-          <Route path="/finance" element={<ComingSoonPage section="Finance" />} />
+          <Route path="/finance" element={<FinancePage />} />
           <Route path="/habits" element={<ComingSoonPage section="Habits" />} />
           <Route path="/analytics" element={<ComingSoonPage section="Analytics" />} />
           <Route path="/settings" element={<ComingSoonPage section="Settings" />} />
