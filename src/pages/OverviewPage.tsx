@@ -1,0 +1,117 @@
+import { ArrowRight, Check, Clock3 } from 'lucide-react'
+import { Link } from 'react-router'
+import {
+  displayName,
+  focusItems,
+  greetingIcon,
+  habitStreakDays,
+  productivityAverage,
+  productivityTrend,
+  summaryCards,
+  weeklyActivity,
+} from '../data/dashboard'
+import SummaryCard from '../components/SummaryCard'
+
+export default function OverviewPage() {
+  const GreetingIcon = greetingIcon
+  const currentDay = new Intl.DateTimeFormat('en', { weekday: 'short' }).format(new Date())
+
+  return (
+    <div className="space-y-8">
+      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="mb-2 flex items-center gap-2 text-xs font-medium text-accent">
+            <GreetingIcon aria-hidden="true" size={14} />
+            A little more intentional, every day
+          </p>
+          <h2 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-[28px]">
+            Good morning, {displayName}
+          </h2>
+          <p className="mt-2 text-sm text-zinc-500">A clear view of your goals, habits, and momentum.</p>
+        </div>
+        <span className="w-fit rounded-full border border-white/[0.07] bg-white/[0.025] px-3 py-1.5 text-[11px] text-zinc-400">
+          Your personal overview
+        </span>
+      </section>
+
+      <section aria-label="Life summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {summaryCards.map((card) => <SummaryCard key={card.label} {...card} />)}
+      </section>
+
+      <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
+        <section className="rounded-2xl border border-white/[0.06] bg-card p-5 sm:p-6">
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-semibold text-zinc-100">Today’s focus</h3>
+              <p className="mt-1 text-xs text-zinc-500">Small steps add up to meaningful progress.</p>
+            </div>
+            <Link to="/tasks" className="flex items-center gap-1 text-xs font-medium text-zinc-400 transition hover:text-accent focus-visible:outline-2 focus-visible:outline-accent">
+              View tasks <ArrowRight aria-hidden="true" size={13} />
+            </Link>
+          </div>
+          <ul className="divide-y divide-white/[0.06]">
+            {focusItems.map((item) => (
+              <li key={item.title} className="flex items-center gap-3 py-3.5 first:pt-1 last:pb-1">
+                <span className={`grid size-[18px] shrink-0 place-items-center rounded-full border ${
+                  item.complete ? 'border-accent bg-accent text-white' : 'border-zinc-700 text-transparent'
+                }`}>
+                  <Check aria-hidden="true" size={11} strokeWidth={2.5} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className={`truncate text-[13px] font-medium ${item.complete ? 'text-zinc-500 line-through' : 'text-zinc-200'}`}>
+                    {item.title}
+                  </p>
+                  <p className="mt-1 flex items-center gap-1 text-[11px] text-zinc-500">
+                    <Clock3 aria-hidden="true" size={11} /> {item.time}
+                  </p>
+                </div>
+                <span className="hidden rounded-md bg-white/[0.04] px-2 py-1 text-[10px] text-zinc-400 sm:inline-flex">
+                  {item.tag}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="rounded-2xl border border-white/[0.06] bg-card p-5 sm:p-6">
+          <div className="flex items-start justify-between">
+            <div>
+              <h3 className="text-sm font-semibold text-zinc-100">Weekly momentum</h3>
+              <p className="mt-1 text-xs text-zinc-500">Your productivity at a glance</p>
+            </div>
+            <span className="rounded-lg bg-accent-blue/10 px-2 py-1 text-[11px] font-medium text-accent-blue">{productivityTrend}</span>
+          </div>
+          <div
+            className="mt-7 flex h-36 items-end justify-between gap-2 px-1"
+            role="img"
+            aria-label={`Productivity chart: ${weeklyActivity.map(({ day, value }) => `${day} ${value}`).join(', ')} percent`}
+          >
+            {weeklyActivity.map(({ day, value }) => (
+              <div key={day} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                <div className="flex h-full w-full items-end rounded-t-md bg-white/[0.025]">
+                  <div
+                    className={`w-full rounded-t-md transition-all ${day === currentDay ? 'bg-accent' : 'bg-accent/35'}`}
+                    style={{ height: `${value}%` }}
+                  />
+                </div>
+                <span className={`text-[10px] ${day === currentDay ? 'font-medium text-zinc-300' : 'text-zinc-600'}`}>{day}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 flex items-center justify-between border-t border-white/[0.06] pt-4">
+            <span className="text-xs text-zinc-500">Daily average</span>
+            <span className="text-sm font-semibold text-zinc-200">{productivityAverage}%</span>
+          </div>
+        </section>
+      </div>
+
+      <section className="flex flex-col gap-3 rounded-2xl border border-accent/15 bg-accent/[0.045] p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div>
+          <p className="text-sm font-medium text-zinc-200">You’re building a good rhythm.</p>
+          <p className="mt-1 text-xs text-zinc-500">You showed up for your habits {habitStreakDays} days in a row. Keep going.</p>
+        </div>
+        <span className="text-xs font-medium text-accent">{habitStreakDays} day streak</span>
+      </section>
+    </div>
+  )
+}

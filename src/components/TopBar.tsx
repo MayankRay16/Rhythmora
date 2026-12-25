@@ -1,0 +1,54 @@
+import { CalendarDays, Menu } from 'lucide-react'
+import type { RefObject } from 'react'
+import type { Section } from '../data/dashboard'
+
+type TopBarProps = {
+  page: Section
+  menuButtonRef: RefObject<HTMLButtonElement | null>
+  sidebarOpen: boolean
+  onMenuClick: () => void
+}
+
+const today = new Intl.DateTimeFormat('en', {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+}).format(new Date())
+
+export default function TopBar({ page, menuButtonRef, sidebarOpen, onMenuClick }: TopBarProps) {
+  const now = new Date()
+  const localDate = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-')
+
+  return (
+    <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-white/[0.06] bg-background/90 px-5 backdrop-blur-xl sm:px-8 lg:px-10">
+      <div className="flex items-center gap-3">
+        <button
+          ref={menuButtonRef}
+          type="button"
+          aria-label="Open navigation menu"
+          aria-expanded={sidebarOpen}
+          aria-controls="primary-navigation"
+          onClick={onMenuClick}
+          className="grid size-9 place-items-center rounded-lg text-zinc-400 transition hover:bg-white/[0.06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
+        >
+          <Menu aria-hidden="true" size={19} />
+        </button>
+        <div>
+          <h1 className="text-base font-semibold tracking-tight text-zinc-100">{page}</h1>
+          <p className="mt-0.5 hidden text-[11px] text-zinc-500 sm:block">Your personal dashboard</p>
+        </div>
+      </div>
+      <div className="flex items-center gap-2 text-xs text-zinc-400 sm:gap-2.5">
+        <CalendarDays aria-hidden="true" size={15} className="text-zinc-500" />
+        <time dateTime={localDate}>{today}</time>
+        <span className="ml-1 hidden size-8 items-center justify-center rounded-full border border-white/[0.08] bg-card text-[11px] font-medium text-zinc-300 sm:flex">
+          MR
+        </span>
+      </div>
+    </header>
+  )
+}
