@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import AppLayout from './components/AppLayout'
 import ComingSoonPage from './pages/ComingSoonPage'
 import OverviewPage from './pages/OverviewPage'
+import TasksPage from './pages/TasksPage'
 
 export default function App() {
   return (
@@ -9,7 +10,7 @@ export default function App() {
       <AppLayout>
         <Routes>
           <Route path="/" element={<OverviewPage />} />
-          <Route path="/tasks" element={<ComingSoonPage section="Tasks" />} />
+          <Route path="/tasks" element={<TasksPage />} />
           <Route path="/finance" element={<ComingSoonPage section="Finance" />} />
           <Route path="/habits" element={<ComingSoonPage section="Habits" />} />
           <Route path="/analytics" element={<ComingSoonPage section="Analytics" />} />
