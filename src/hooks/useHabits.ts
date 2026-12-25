@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
 import type { Habit } from '../types/habit'
-import { getLocalDateString, isValidDateString } from '../utils/localDate'
+import { getLocalDateString } from '../utils/localDate'
+import { isHabit } from '../utils/dataValidation'
+import { LIFEOS_STORAGE_KEYS } from '../utils/storageKeys'
 
-const STORAGE_KEY = 'lifeos.habits'
 const STORAGE_WARNING = 'Browser storage is unavailable. Habits will only be kept until you leave this page.'
 
 type StoredHabits = {
@@ -10,25 +11,12 @@ type StoredHabits = {
   warning: string | null
 }
 
-function isHabit(value: unknown): value is Habit {
-  if (typeof value !== 'object' || value === null) return false
-  if (!('id' in value) || typeof value.id !== 'string' || value.id.length === 0) return false
-  if (!('name' in value) || typeof value.name !== 'string' || value.name.trim().length === 0) return false
-  if (!('completedDates' in value) || !Array.isArray(value.completedDates)) return false
-  if (!value.completedDates.every(
-    (date: unknown) => typeof date === 'string' && isValidDateString(date),
-  )) return false
-  if ('createdAt' in value && value.createdAt !== undefined &&
-    (typeof value.createdAt !== 'string' || !isValidDateString(value.createdAt))) return false
-  return true
-}
-
 function readStoredHabits(): StoredHabits {
   if (typeof window === 'undefined') return { habits: [], warning: null }
 
   let stored: string | null
   try {
-    stored = window.localStorage.getItem(STORAGE_KEY)
+    stored = window.localStorage.getItem(LIFEOS_STORAGE_KEYS.habits)
   } catch {
     return { habits: [], warning: STORAGE_WARNING }
   }
@@ -79,7 +67,7 @@ export default function useHabits() {
     habitsRef.current = nextHabits
     setHabits(nextHabits)
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextHabits))
+      window.localStorage.setItem(LIFEOS_STORAGE_KEYS.habits, JSON.stringify(nextHabits))
       setStorageWarning(null)
     } catch {
       setStorageWarning(STORAGE_WARNING)

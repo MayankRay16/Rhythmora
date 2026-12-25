@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
-import { taskPriorities, type Task, type TaskDraft } from '../types/task'
-import { getLocalDateString, isValidDateString } from '../utils/localDate'
+import type { Task, TaskDraft } from '../types/task'
+import { getLocalDateString } from '../utils/localDate'
+import { isTask } from '../utils/dataValidation'
+import { LIFEOS_STORAGE_KEYS } from '../utils/storageKeys'
 
-const STORAGE_KEY = 'lifeos.tasks'
 const STORAGE_WARNING = 'Browser storage is unavailable. Tasks will only be kept until you leave this page.'
 
 type StoredTasks = {
@@ -10,26 +11,12 @@ type StoredTasks = {
   warning: string | null
 }
 
-function isTask(value: unknown): value is Task {
-  if (typeof value !== 'object' || value === null) return false
-  if (!('id' in value) || typeof value.id !== 'string' || value.id.length === 0) return false
-  if (!('title' in value) || typeof value.title !== 'string' || value.title.trim().length === 0) return false
-  if (!('priority' in value) || !taskPriorities.some((priority) => priority === value.priority)) return false
-  if (!('completed' in value) || typeof value.completed !== 'boolean') return false
-  if ('dueDate' in value && value.dueDate !== undefined &&
-    (typeof value.dueDate !== 'string' || !isValidDateString(value.dueDate))) return false
-  if ('completedAt' in value && value.completedAt !== undefined &&
-    (typeof value.completedAt !== 'string' || !isValidDateString(value.completedAt))) return false
-
-  return true
-}
-
 function readStoredTasks(): StoredTasks {
   if (typeof window === 'undefined') return { tasks: [], warning: null }
 
   let stored: string | null
   try {
-    stored = window.localStorage.getItem(STORAGE_KEY)
+    stored = window.localStorage.getItem(LIFEOS_STORAGE_KEYS.tasks)
   } catch {
     return { tasks: [], warning: STORAGE_WARNING }
   }
@@ -77,7 +64,7 @@ export default function useTasks() {
     setTasks(nextTasks)
 
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextTasks))
+      window.localStorage.setItem(LIFEOS_STORAGE_KEYS.tasks, JSON.stringify(nextTasks))
       setStorageWarning(null)
     } catch {
       setStorageWarning(STORAGE_WARNING)

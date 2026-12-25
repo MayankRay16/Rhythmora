@@ -3,8 +3,8 @@ import { Link } from 'react-router'
 import useHabits from '../hooks/useHabits'
 import useTasks from '../hooks/useTasks'
 import useFinance from '../hooks/useFinance'
+import useSettings from '../hooks/useSettings'
 import {
-  displayName,
   greetingIcon,
 } from '../data/dashboard'
 import SummaryCard from '../components/SummaryCard'
@@ -36,6 +36,12 @@ function formatDueDate(value: string) {
 function formatWeekday(value: string) {
   const [year, month, day] = value.split('-').map(Number)
   return new Intl.DateTimeFormat('en', { weekday: 'short' }).format(new Date(year, month - 1, day))
+}
+
+function getTimeGreeting(date = new Date()) {
+  if (date.getHours() < 12) return 'Good morning'
+  if (date.getHours() < 17) return 'Good afternoon'
+  return 'Good evening'
 }
 
 function FinanceSummaryCard({
@@ -98,6 +104,7 @@ function FinanceSummaryCard({
 export default function OverviewPage() {
   const GreetingIcon = greetingIcon
   const today = getLocalDateString()
+  const { settings } = useSettings()
   const { habits } = useHabits()
   const { tasks, toggleTask } = useTasks()
   const { transactions, budgets } = useFinance()
@@ -156,7 +163,7 @@ export default function OverviewPage() {
             A little more intentional, every day
           </p>
           <h2 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-[28px]">
-            Good morning, {displayName}
+            {getTimeGreeting()}, {settings.displayName}
           </h2>
           <p className="mt-2 text-sm text-zinc-500">A clear view of your goals, habits, and momentum.</p>
         </div>

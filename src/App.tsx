@@ -1,10 +1,10 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { lazy, Suspense } from 'react'
 import AppLayout from './components/AppLayout'
-import ComingSoonPage from './pages/ComingSoonPage'
 import FinancePage from './pages/FinancePage'
 import HabitsPage from './pages/HabitsPage'
 import OverviewPage from './pages/OverviewPage'
+import SettingsPage from './pages/SettingsPage'
 import TasksPage from './pages/TasksPage'
 
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'))
@@ -26,7 +26,7 @@ export default function App() {
               </Suspense>
             )}
           />
-          <Route path="/settings" element={<ComingSoonPage section="Settings" />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AppLayout>

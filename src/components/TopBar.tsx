@@ -1,6 +1,7 @@
 import { CalendarDays, Menu } from 'lucide-react'
 import type { RefObject } from 'react'
 import type { Section } from '../data/dashboard'
+import useSettings from '../hooks/useSettings'
 
 type TopBarProps = {
   page: Section
@@ -15,7 +16,16 @@ const today = new Intl.DateTimeFormat('en', {
   day: 'numeric',
 }).format(new Date())
 
+function getInitials(displayName: string) {
+  const nameParts = displayName.trim().split(/\s+/).filter(Boolean)
+  if (nameParts.length > 1) {
+    return `${Array.from(nameParts[0])[0]}${Array.from(nameParts[nameParts.length - 1])[0]}`.toUpperCase()
+  }
+  return Array.from(displayName.trim()).slice(0, 2).join('').toUpperCase()
+}
+
 export default function TopBar({ page, menuButtonRef, sidebarOpen, onMenuClick }: TopBarProps) {
+  const { settings } = useSettings()
   const now = new Date()
   const localDate = [
     now.getFullYear(),
@@ -46,7 +56,7 @@ export default function TopBar({ page, menuButtonRef, sidebarOpen, onMenuClick }
         <CalendarDays aria-hidden="true" size={15} className="text-zinc-500" />
         <time dateTime={localDate}>{today}</time>
         <span className="ml-1 hidden size-8 items-center justify-center rounded-full border border-white/[0.08] bg-card text-[11px] font-medium text-zinc-300 sm:flex">
-          MR
+          {getInitials(settings.displayName)}
         </span>
       </div>
     </header>

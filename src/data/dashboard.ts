@@ -20,6 +20,4 @@ export const navigation: { label: Section; path: string; icon: LucideIcon }[] = 
   { label: 'Settings', path: '/settings', icon: Settings },
 ]
 
-export const displayName = 'Mayank'
-
 export const greetingIcon = Sparkles

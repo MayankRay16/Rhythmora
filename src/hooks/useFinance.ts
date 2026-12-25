@@ -1,26 +1,13 @@
 import { useRef, useState } from 'react'
-import { transactionTypes, type FinanceData, type FinanceTransaction, type TransactionDraft } from '../types/finance'
-import { isValidDateString } from '../utils/localDate'
-import { isValidMonthKey } from '../utils/finance'
+import { type FinanceData, type TransactionDraft } from '../types/finance'
+import { isFinanceBudget, isFinanceTransaction } from '../utils/dataValidation'
+import { LIFEOS_STORAGE_KEYS } from '../utils/storageKeys'
 
-const STORAGE_KEY = 'lifeos.finance'
 const STORAGE_WARNING = 'Browser storage is unavailable. Finance changes will only be kept until you leave this page.'
 
 type StoredFinance = {
   data: FinanceData
   warning: string | null
-}
-
-function isFinanceTransaction(value: unknown): value is FinanceTransaction {
-  if (typeof value !== 'object' || value === null) return false
-  if (!('id' in value) || typeof value.id !== 'string' || value.id.length === 0) return false
-  if (!('type' in value) || !transactionTypes.some((type) => type === value.type)) return false
-  if (!('amountPaise' in value) || typeof value.amountPaise !== 'number' ||
-    !Number.isSafeInteger(value.amountPaise) || value.amountPaise <= 0) return false
-  if (!('category' in value) || typeof value.category !== 'string' || value.category.trim().length === 0) return false
-  if (!('date' in value) || typeof value.date !== 'string' || !isValidDateString(value.date)) return false
-  if ('note' in value && value.note !== undefined && typeof value.note !== 'string') return false
-  return true
 }
 
 function readStoredFinance(): StoredFinance {
@@ -29,7 +16,7 @@ function readStoredFinance(): StoredFinance {
 
   let stored: string | null
   try {
-    stored = window.localStorage.getItem(STORAGE_KEY)
+    stored = window.localStorage.getItem(LIFEOS_STORAGE_KEYS.finance)
   } catch {
     return { data: emptyData, warning: STORAGE_WARNING }
   }
@@ -66,8 +53,7 @@ function readStoredFinance(): StoredFinance {
   const rawBudgets = 'budgets' in parsed ? parsed.budgets : {}
   if (typeof rawBudgets === 'object' && rawBudgets !== null && !Array.isArray(rawBudgets)) {
     for (const [month, amount] of Object.entries(rawBudgets)) {
-      if (isValidMonthKey(month) && typeof amount === 'number' &&
-        Number.isSafeInteger(amount) && amount > 0) {
+      if (isFinanceBudget(month, amount)) {
         budgets[month] = amount
       } else {
         hasInvalidEntries = true
@@ -99,7 +85,7 @@ export default function useFinance() {
     dataRef.current = nextData
     setData(nextData)
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData))
+      window.localStorage.setItem(LIFEOS_STORAGE_KEYS.finance, JSON.stringify(nextData))
       setStorageWarning(null)
     } catch {
       setStorageWarning(STORAGE_WARNING)
