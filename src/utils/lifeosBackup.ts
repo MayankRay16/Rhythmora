@@ -19,7 +19,7 @@ export type LifeOSStorageData = {
 }
 
 export type LifeOSBackup = {
-  app: 'LifeOS'
+  app: 'Rhythmora' | 'LifeOS'
   version: 1
   exportedAt: string
   data: LifeOSStorageData
@@ -32,7 +32,7 @@ type StorageChange = {
 
 export function createLifeOSBackup(data: LifeOSStorageData, exportedAt = new Date()): LifeOSBackup {
   return {
-    app: 'LifeOS',
+    app: 'Rhythmora',
     version: 1,
     exportedAt: exportedAt.toISOString(),
     data,
@@ -41,7 +41,7 @@ export function createLifeOSBackup(data: LifeOSStorageData, exportedAt = new Dat
 
 export function isLifeOSBackup(value: unknown): value is LifeOSBackup {
   if (!isRecord(value) || Object.keys(value).length !== 4) return false
-  if (value.app !== 'LifeOS' || value.version !== 1) return false
+  if (value.app !== 'Rhythmora' && value.app !== 'LifeOS') return false
   if (typeof value.exportedAt !== 'string' || !Number.isFinite(Date.parse(value.exportedAt))) return false
   if (!isRecord(value.data) || Object.keys(value.data).length !== LIFEOS_STORAGE_KEY_LIST.length) return false
   if (!LIFEOS_STORAGE_KEY_LIST.every((key) => Object.prototype.hasOwnProperty.call(value.data, key))) {

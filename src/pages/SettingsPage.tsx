@@ -59,7 +59,7 @@ export default function SettingsPage() {
       downloadUrl = URL.createObjectURL(blob)
       downloadLink = document.createElement('a')
       downloadLink.href = downloadUrl
-      downloadLink.download = `lifeos-backup-${getLocalDateString()}.json`
+      downloadLink.download = `rhythmora-backup-${getLocalDateString()}.json`
       document.body.append(downloadLink)
       downloadLink.click()
     } catch (error) {
@@ -93,12 +93,12 @@ export default function SettingsPage() {
       }
 
       if (!isLifeOSBackup(parsed)) {
-        setDataError('This is not a valid LifeOS backup. Your saved data was not changed.')
+        setDataError('This is not a valid Rhythmora backup. Your saved data was not changed.')
         return
       }
 
       const confirmed = window.confirm(
-        'Importing this backup will replace all current LifeOS tasks, finance data and budgets, habits, and settings. Continue?',
+        'Importing this backup will replace all current Rhythmora tasks, finance data and budgets, habits, and settings. Continue?',
       )
       if (!confirmed) return
 
@@ -114,14 +114,14 @@ export default function SettingsPage() {
   const handleClearData = () => {
     setDataError('')
     if (!window.confirm(
-      'Clear all saved LifeOS tasks, finance data and budgets, habits, and settings? This cannot be undone.',
+      'Clear all saved Rhythmora tasks, finance data and budgets, habits, and settings? This cannot be undone.',
     )) return
 
     try {
       clearLifeOSData()
       window.location.reload()
     } catch (error) {
-      setDataError(`Could not clear LifeOS data: ${getErrorMessage(error)}`)
+      setDataError(`Could not clear Rhythmora data: ${getErrorMessage(error)}`)
     }
   }
 
@@ -130,7 +130,7 @@ export default function SettingsPage() {
       <section>
         <p className="mb-2 flex items-center gap-2 text-xs font-medium text-accent">
           <SettingsIcon aria-hidden="true" size={14} />
-          Make LifeOS yours
+          Make Rhythmora yours
         </p>
         <h2 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-[28px]">Settings</h2>
         <p className="mt-2 text-sm text-zinc-400">Manage your profile and keep your data safe.</p>
@@ -144,7 +144,7 @@ export default function SettingsPage() {
       <section className="rounded-2xl border border-white/[0.06] bg-card p-5 sm:p-6">
         <div className="mb-4">
           <h3 className="text-sm font-semibold text-zinc-100">Profile</h3>
-          <p className="mt-1 text-xs text-zinc-400">Choose how LifeOS greets you.</p>
+          <p className="mt-1 text-xs text-zinc-400">Choose how Rhythmora greets you.</p>
         </div>
         <form onSubmit={handleSaveDisplayName} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <div>
@@ -182,7 +182,7 @@ export default function SettingsPage() {
       <section className="rounded-2xl border border-white/[0.06] bg-card p-5 sm:p-6">
         <div className="mb-4">
           <h3 className="text-sm font-semibold text-zinc-100">Your data</h3>
-          <p className="mt-1 text-xs text-zinc-400">Export a backup, restore one, or clear this browser&apos;s LifeOS data.</p>
+          <p className="mt-1 text-xs text-zinc-400">Export a backup, restore one, or clear this browser&apos;s Rhythmora data.</p>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
@@ -202,7 +202,7 @@ export default function SettingsPage() {
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
             <h4 className="text-sm font-medium text-zinc-200">Import data</h4>
             <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-              Importing a valid backup replaces all current LifeOS data. The file is validated before anything changes.
+              Importing a valid backup replaces all current Rhythmora data. The file is validated before anything changes.
             </p>
             <label
               htmlFor="settings-backup-file"
@@ -223,7 +223,7 @@ export default function SettingsPage() {
         <div className="mt-3 flex flex-col gap-3 rounded-xl border border-red-400/15 bg-red-400/[0.025] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h4 className="text-sm font-medium text-zinc-200">Clear all data</h4>
-            <p className="mt-1 text-xs text-zinc-400">Removes only LifeOS data stored in this browser.</p>
+            <p className="mt-1 text-xs text-zinc-400">Removes only Rhythmora data stored in this browser.</p>
           </div>
           <button
             type="button"
@@ -231,7 +231,7 @@ export default function SettingsPage() {
             className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-red-400/20 px-3 text-xs font-medium text-red-200 transition hover:bg-red-400/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300"
           >
             <Trash2 aria-hidden="true" size={14} />
-            Clear LifeOS data
+            Clear Rhythmora data
           </button>
         </div>
       </section>

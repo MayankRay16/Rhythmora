@@ -24,7 +24,7 @@ export default function Sidebar({ isOpen, onNavigate }: SidebarProps) {
           <Command aria-hidden="true" size={20} strokeWidth={2.2} />
         </span>
         <span>
-          <span className="block text-[15px] font-semibold tracking-tight">LifeOS</span>
+          <span className="block text-[15px] font-semibold tracking-tight">Rhythmora</span>
           <span className="mt-0.5 block text-[11px] text-zinc-400">PERSONAL WORKSPACE</span>
         </span>
       </a>

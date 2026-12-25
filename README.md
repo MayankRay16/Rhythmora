@@ -1,6 +1,6 @@
-# LifeOS
+# Rhythmora
 
-LifeOS is a personal dashboard for organizing everyday tasks, habits, and finances.
+Rhythmora is a personal dashboard for organizing everyday tasks, habits, and finances.
 
 ## Features
 
@@ -30,4 +30,4 @@ npm run build
 npm run lint
 ```
 
-LifeOS stores its data in this browser's local storage. Data is not synced to an account or server, so export a backup before clearing browser data or switching devices.
+Rhythmora stores its data in this browser's local storage. Data is not synced to an account or server, so export a backup before clearing browser data or switching devices.
