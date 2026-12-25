@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { Habit } from '../types/habit'
-import { isValidDateString } from '../utils/localDate'
+import { getLocalDateString, isValidDateString } from '../utils/localDate'
 
 const STORAGE_KEY = 'lifeos.habits'
 const STORAGE_WARNING = 'Browser storage is unavailable. Habits will only be kept until you leave this page.'
@@ -15,9 +15,12 @@ function isHabit(value: unknown): value is Habit {
   if (!('id' in value) || typeof value.id !== 'string' || value.id.length === 0) return false
   if (!('name' in value) || typeof value.name !== 'string' || value.name.trim().length === 0) return false
   if (!('completedDates' in value) || !Array.isArray(value.completedDates)) return false
-  return value.completedDates.every(
+  if (!value.completedDates.every(
     (date: unknown) => typeof date === 'string' && isValidDateString(date),
-  )
+  )) return false
+  if ('createdAt' in value && value.createdAt !== undefined &&
+    (typeof value.createdAt !== 'string' || !isValidDateString(value.createdAt))) return false
+  return true
 }
 
 function readStoredHabits(): StoredHabits {
@@ -88,6 +91,7 @@ export default function useHabits() {
       id: createHabitId(),
       name,
       completedDates: [],
+      createdAt: getLocalDateString(),
     }])
   }
 

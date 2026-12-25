@@ -6,15 +6,17 @@ import useFinance from '../hooks/useFinance'
 import {
   displayName,
   greetingIcon,
-  productivityAverage,
-  productivityTrend,
-  summaryCards,
-  weeklyActivity,
 } from '../data/dashboard'
 import SummaryCard from '../components/SummaryCard'
 import type { Task } from '../types/task'
 import { formatPaise } from '../utils/finance'
-import { getBestStreak, getCurrentStreak } from '../utils/habits'
+import {
+  getAverageHabitCompletion,
+  getBestStreak,
+  getCurrentStreak,
+  getDailyHabitCompletion,
+  getLastNDates,
+} from '../utils/habits'
 import { getLocalDateString } from '../utils/localDate'
 
 const priorityRank = { High: 0, Medium: 1, Low: 2 }
@@ -29,6 +31,11 @@ function formatDueDate(value: string) {
   const [year, month, day] = value.split('-').map(Number)
   return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' })
     .format(new Date(year, month - 1, day))
+}
+
+function formatWeekday(value: string) {
+  const [year, month, day] = value.split('-').map(Number)
+  return new Intl.DateTimeFormat('en', { weekday: 'short' }).format(new Date(year, month - 1, day))
 }
 
 function FinanceSummaryCard({
@@ -90,11 +97,13 @@ function FinanceSummaryCard({
 
 export default function OverviewPage() {
   const GreetingIcon = greetingIcon
-  const currentDay = new Intl.DateTimeFormat('en', { weekday: 'short' }).format(new Date())
   const today = getLocalDateString()
   const { habits } = useHabits()
   const { tasks, toggleTask } = useTasks()
   const { transactions, budgets } = useFinance()
+  const weeklyDates = getLastNDates(7, today)
+  const weeklyHabitCompletion = getDailyHabitCompletion(habits, weeklyDates)
+  const weeklyHabitAverage = getAverageHabitCompletion(weeklyHabitCompletion)
   const habitCompletionDates = [...new Set(habits.flatMap((habit) => habit.completedDates))]
   const habitCurrentStreak = getCurrentStreak(habitCompletionDates, today)
   const habitBestStreak = getBestStreak(habitCompletionDates, today)
@@ -167,7 +176,7 @@ export default function OverviewPage() {
         />
         <SummaryCard
           label="Habit streak"
-          value={`${habitCurrentStreak} days`}
+          value={`${habitCurrentStreak} ${habitCurrentStreak === 1 ? 'day' : 'days'}`}
           detail={habits.length === 0
             ? 'No habits added yet'
             : `your best is ${habitBestStreak} ${habitBestStreak === 1 ? 'day' : 'days'}`}
@@ -178,9 +187,16 @@ export default function OverviewPage() {
           tone="blue"
         />
         <FinanceSummaryCard {...financeSummary} />
-        {summaryCards.map((card) => (
-          <SummaryCard key={card.label} {...card} />
-        ))}
+        <SummaryCard
+          label="Weekly habit completion"
+          value={weeklyHabitAverage === null ? '—' : `${Math.round(weeklyHabitAverage)}%`}
+          detail={weeklyHabitAverage === null ? 'No habits to track this week' : 'average daily completion'}
+          change={weeklyHabitAverage === null
+            ? 'Add a habit to see your progress'
+            : `${habitsDoneToday} of ${habits.length} habits done today`}
+          icon={Target}
+          tone="blue"
+        />
       </section>
 
       <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
@@ -236,31 +252,53 @@ export default function OverviewPage() {
         <section className="rounded-2xl border border-white/[0.06] bg-card p-5 sm:p-6">
           <div className="flex items-start justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-zinc-100">Weekly momentum</h3>
-              <p className="mt-1 text-xs text-zinc-500">Your productivity at a glance</p>
+              <h3 className="text-sm font-semibold text-zinc-100">Weekly habit completion</h3>
+              <p className="mt-1 text-xs text-zinc-500">Daily completion for active habits</p>
             </div>
-            <span className="rounded-lg bg-accent-blue/10 px-2 py-1 text-[11px] font-medium text-accent-blue">{productivityTrend}</span>
+            <span className="rounded-lg bg-accent-blue/10 px-2 py-1 text-[11px] font-medium text-accent-blue">
+              {weeklyHabitAverage === null ? 'No data' : `${Math.round(weeklyHabitAverage)}% avg`}
+            </span>
           </div>
-          <div
-            className="mt-7 flex h-36 items-end justify-between gap-2 px-1"
-            role="img"
-            aria-label={`Productivity chart: ${weeklyActivity.map(({ day, value }) => `${day} ${value}`).join(', ')} percent`}
-          >
-            {weeklyActivity.map(({ day, value }) => (
-              <div key={day} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-                <div className="flex h-full w-full items-end rounded-t-md bg-white/[0.025]">
-                  <div
-                    className={`w-full rounded-t-md transition-all ${day === currentDay ? 'bg-accent' : 'bg-accent/35'}`}
-                    style={{ height: `${value}%` }}
-                  />
-                </div>
-                <span className={`text-[10px] ${day === currentDay ? 'font-medium text-zinc-300' : 'text-zinc-600'}`}>{day}</span>
-              </div>
-            ))}
-          </div>
+          {weeklyHabitAverage === null ? (
+            <div className="mt-6 grid h-36 place-items-center rounded-xl border border-dashed border-white/[0.07] text-center">
+              <p className="text-xs text-zinc-500">Habit activity will appear here.</p>
+            </div>
+          ) : (
+            <div
+              className="mt-7 flex h-36 items-end justify-between gap-2 px-1"
+              role="img"
+              aria-label={`Weekly habit completion: ${weeklyHabitCompletion.map(({ date, completionPercent }) =>
+                `${formatWeekday(date)} ${completionPercent === null ? 'no habits tracked' : `${Math.round(completionPercent)} percent`}`,
+              ).join(', ')}`}
+            >
+              {weeklyHabitCompletion.map(({ date, completionPercent }) => {
+                const weekday = formatWeekday(date)
+                const isToday = date === today
+                return (
+                  <div key={date} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                    <div className="flex h-full w-full items-end rounded-t-md bg-white/[0.025]">
+                      {completionPercent !== null ? (
+                        <div
+                          className={`w-full rounded-t-md transition-all ${isToday ? 'bg-accent' : 'bg-accent/35'}`}
+                          style={{ height: `${completionPercent}%` }}
+                        />
+                      ) : (
+                        <span className="mb-1 w-full text-center text-[10px] text-zinc-700">—</span>
+                      )}
+                    </div>
+                    <span className={`text-[10px] ${isToday ? 'font-medium text-zinc-300' : 'text-zinc-600'}`}>
+                      {weekday}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          )}
           <div className="mt-5 flex items-center justify-between border-t border-white/[0.06] pt-4">
-            <span className="text-xs text-zinc-500">Daily average</span>
-            <span className="text-sm font-semibold text-zinc-200">{productivityAverage}%</span>
+            <span className="text-xs text-zinc-500">Weekly average</span>
+            <span className="text-sm font-semibold text-zinc-200">
+              {weeklyHabitAverage === null ? '—' : `${Math.round(weeklyHabitAverage)}%`}
+            </span>
           </div>
         </section>
       </div>
@@ -272,7 +310,9 @@ export default function OverviewPage() {
           </p>
           <p className="mt-1 text-xs text-zinc-500">
             {habitCurrentStreak > 0
-              ? `Your current habit streak is ${habitCurrentStreak} ${habitCurrentStreak === 1 ? 'day' : 'days'}. Check in today to keep it going.`
+              ? habitsDoneToday > 0
+                ? `Your current habit streak is ${habitCurrentStreak} ${habitCurrentStreak === 1 ? 'day' : 'days'}, including today’s check-in.`
+                : `Your current habit streak is ${habitCurrentStreak} ${habitCurrentStreak === 1 ? 'day' : 'days'}. Check in today to keep it going.`
               : 'Choose a small habit and check it off to begin your streak.'}
           </p>
         </div>

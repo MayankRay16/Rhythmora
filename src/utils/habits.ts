@@ -1,4 +1,5 @@
 import { getLocalDateString } from './localDate'
+import type { Habit } from '../types/habit'
 
 function shiftDate(dateString: string, days: number) {
   const [year, month, day] = dateString.split('-').map(Number)
@@ -7,8 +8,45 @@ function shiftDate(dateString: string, days: number) {
   return getLocalDateString(date)
 }
 
+export function getLastNDates(numberOfDays: number, today = getLocalDateString()) {
+  return Array.from({ length: numberOfDays }, (_, index) => shiftDate(today, index - numberOfDays + 1))
+}
+
 export function getLastSevenDates(today = getLocalDateString()) {
-  return Array.from({ length: 7 }, (_, index) => shiftDate(today, index - 6))
+  return getLastNDates(7, today)
+}
+
+export function getHabitStartDate(habit: Habit) {
+  if (habit.createdAt) return habit.createdAt
+  return [...habit.completedDates].sort()[0]
+}
+
+export function getDailyHabitCompletion(habits: readonly Habit[], dates: readonly string[]) {
+  return dates.map((date) => {
+    const activeHabits = habits.filter((habit) => {
+      const startDate = getHabitStartDate(habit)
+      return startDate !== undefined && startDate <= date
+    })
+    const completed = activeHabits.filter((habit) => habit.completedDates.includes(date)).length
+
+    return {
+      date,
+      completedHabits: completed,
+      trackedHabits: activeHabits.length,
+      completionPercent: activeHabits.length === 0 ? null : (completed / activeHabits.length) * 100,
+    }
+  })
+}
+
+export function getAverageHabitCompletion(
+  days: readonly { completionPercent: number | null }[],
+) {
+  const trackedDays = days
+    .map((day) => day.completionPercent)
+    .filter((value): value is number => value !== null)
+  return trackedDays.length === 0
+    ? null
+    : trackedDays.reduce((sum, value) => sum + value, 0) / trackedDays.length
 }
 
 export function getCurrentStreak(completedDates: readonly string[], today = getLocalDateString()) {

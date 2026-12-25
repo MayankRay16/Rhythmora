@@ -8,6 +8,7 @@ export type Task = {
   priority: TaskPriority
   dueDate?: string
   completed: boolean
+  completedAt?: string
 }
 
-export type TaskDraft = Omit<Task, 'id' | 'completed'>
+export type TaskDraft = Omit<Task, 'id' | 'completed' | 'completedAt'>

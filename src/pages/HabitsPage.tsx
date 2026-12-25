@@ -116,6 +116,7 @@ export default function HabitsPage() {
                   {lastSevenDates.map((date) => {
                     const isCompleted = habit.completedDates.includes(date)
                     const isToday = date === today
+                    const beforeCreated = habit.createdAt !== undefined && date < habit.createdAt
                     const day = formatHabitDay(date)
                     const weekday = new Intl.DateTimeFormat('en', { weekday: 'short' }).format(day)
                     const dateNumber = new Intl.DateTimeFormat('en', { day: 'numeric' }).format(day)
@@ -128,13 +129,18 @@ export default function HabitsPage() {
                         </span>
                         <button
                           type="button"
-                          aria-label={`Mark ${habit.name} ${isCompleted ? 'not done' : 'done'} for ${dateLabel}`}
+                          aria-label={beforeCreated
+                            ? `${habit.name} was added after ${dateLabel}`
+                            : `Mark ${habit.name} ${isCompleted ? 'not done' : 'done'} for ${dateLabel}`}
                           aria-pressed={isCompleted}
+                          disabled={beforeCreated}
                           onClick={() => toggleHabitDate(habit.id, date)}
                           className={`grid size-8 place-items-center rounded-lg border text-[11px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:size-9 ${
-                            isCompleted
-                              ? 'border-accent bg-accent text-white'
-                              : 'border-white/[0.08] bg-white/[0.02] text-zinc-400 hover:border-accent/50 hover:text-zinc-200'
+                            beforeCreated
+                              ? 'cursor-not-allowed border-white/[0.04] text-zinc-700'
+                              : isCompleted
+                                ? 'border-accent bg-accent text-white'
+                                : 'border-white/[0.08] bg-white/[0.02] text-zinc-400 hover:border-accent/50 hover:text-zinc-200'
                           }`}
                         >
                           {isCompleted ? <Check aria-hidden="true" size={14} strokeWidth={2.5} /> : dateNumber}

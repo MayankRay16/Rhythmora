@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { taskPriorities, type Task, type TaskDraft } from '../types/task'
-import { isValidDateString } from '../utils/localDate'
+import { getLocalDateString, isValidDateString } from '../utils/localDate'
 
 const STORAGE_KEY = 'lifeos.tasks'
 const STORAGE_WARNING = 'Browser storage is unavailable. Tasks will only be kept until you leave this page.'
@@ -16,9 +16,10 @@ function isTask(value: unknown): value is Task {
   if (!('title' in value) || typeof value.title !== 'string' || value.title.trim().length === 0) return false
   if (!('priority' in value) || !taskPriorities.some((priority) => priority === value.priority)) return false
   if (!('completed' in value) || typeof value.completed !== 'boolean') return false
-  if ('dueDate' in value && value.dueDate !== undefined) {
-    return typeof value.dueDate === 'string' && isValidDateString(value.dueDate)
-  }
+  if ('dueDate' in value && value.dueDate !== undefined &&
+    (typeof value.dueDate !== 'string' || !isValidDateString(value.dueDate))) return false
+  if ('completedAt' in value && value.completedAt !== undefined &&
+    (typeof value.completedAt !== 'string' || !isValidDateString(value.completedAt))) return false
 
   return true
 }
@@ -92,7 +93,12 @@ export default function useTasks() {
   }
 
   const toggleTask = (id: string) => {
-    commitTasks(tasksRef.current.map((task) => task.id === id ? { ...task, completed: !task.completed } : task))
+    commitTasks(tasksRef.current.map((task) => {
+      if (task.id !== id) return task
+      return task.completed
+        ? { ...task, completed: false, completedAt: undefined }
+        : { ...task, completed: true, completedAt: getLocalDateString() }
+    }))
   }
 
   const deleteTask = (id: string) => {
